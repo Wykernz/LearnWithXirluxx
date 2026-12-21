@@ -1,0 +1,286 @@
+@import 'tailwindcss';
+
+/* Enable manual class-based dark mode switching (.dark on <html>) in Tailwind v4 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+/*
+ * Xirluxxkodo Design System — Soft Editorial Ed-Tech Palette
+ * Inspired by Imran Jakir's tactile pastel-on-off-white visual language.
+ * Flat tonal elevation, crisp white circular controls, and high-contrast charcoal ink.
+ */
+:root {
+    --cq-canvas: #f5f6f8;
+    --cq-surface: #ffffff;
+    --cq-surface-muted: #eceef2;
+    --cq-border: #e5e7eb;
+    --cq-border-strong: #d1d5db;
+
+    /* Signature pastel card surfaces */
+    --cq-sage: #d5e4e0;
+    --cq-sage-soft: #e6f0ed;
+    --cq-lilac: #dad0ec;
+    --cq-lilac-soft: #eae4f6;
+    --cq-lilac-strong: #b7a4de;
+    --cq-butter: #fce8a2;
+    --cq-butter-soft: #fef4cd;
+    --cq-butter-strong: #f6cf5d;
+
+    /* High-contrast ink & semantic tones */
+    --cq-text-primary: #16181d;
+    --cq-text-secondary: #525866;
+    --cq-text-muted: #767d8c;
+    --cq-accent: #16181d;
+    --cq-accent-hover: #2a2e37;
+    --cq-accent-soft: #e6f0ed;
+    --cq-xp: #9a6700;
+    --cq-xp-soft: #fef4cd;
+    --cq-danger: #be123c;
+    --cq-danger-soft: #fff1f2;
+    --cq-success: #0f6e56;
+    --cq-success-soft: #dff2ec;
+}
+
+.dark {
+    --cq-canvas: #0f1116;
+    --cq-surface: #171a21;
+    --cq-surface-muted: #222631;
+    --cq-border: #282d3a;
+    --cq-border-strong: #373d4d;
+
+    /* Refined muted dark-mode counterparts for the pastel trio */
+    --cq-sage: #1d2c29;
+    --cq-sage-soft: #172321;
+    --cq-lilac: #262035;
+    --cq-lilac-soft: #1e1a2a;
+    --cq-lilac-strong: #9f89d6;
+    --cq-butter: #312916;
+    --cq-butter-soft: #262013;
+    --cq-butter-strong: #f5cc5a;
+
+    --cq-text-primary: #f3f4f6;
+    --cq-text-secondary: #b9c0cc;
+    --cq-text-muted: #8b93a4;
+    --cq-accent: #f3f4f6;
+    --cq-accent-hover: #ffffff;
+    --cq-accent-soft: #232836;
+    --cq-xp: #f5cc5a;
+    --cq-xp-soft: #312916;
+    --cq-danger: #fb7185;
+    --cq-danger-soft: #31121d;
+    --cq-success: #4fd1a5;
+    --cq-success-soft: #152b24;
+}
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --color-canvas: var(--cq-canvas);
+    --color-surface: var(--cq-surface);
+    --color-surface-muted: var(--cq-surface-muted);
+    --color-border: var(--cq-border);
+    --color-border-strong: var(--cq-border-strong);
+
+    --color-sage: var(--cq-sage);
+    --color-sage-soft: var(--cq-sage-soft);
+    --color-lilac: var(--cq-lilac);
+    --color-lilac-soft: var(--cq-lilac-soft);
+    --color-lilac-strong: var(--cq-lilac-strong);
+    --color-butter: var(--cq-butter);
+    --color-butter-soft: var(--cq-butter-soft);
+    --color-butter-strong: var(--cq-butter-strong);
+
+    --color-ink: var(--cq-text-primary);
+    --color-ink-secondary: var(--cq-text-secondary);
+    --color-ink-muted: var(--cq-text-muted);
+    --color-accent: var(--cq-accent);
+    --color-accent-hover: var(--cq-accent-hover);
+    --color-accent-soft: var(--cq-accent-soft);
+    --color-xp: var(--cq-xp);
+    --color-xp-soft: var(--cq-xp-soft);
+    --color-danger: var(--cq-danger);
+    --color-danger-soft: var(--cq-danger-soft);
+    --color-success: var(--cq-success);
+    --color-success-soft: var(--cq-success-soft);
+}
+
+@layer base {
+    html {
+        background-color: var(--cq-canvas);
+        color: var(--cq-text-primary);
+        font-family: var(--font-sans);
+        scroll-behavior: smooth;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+        min-height: 100vh;
+        background-color: var(--cq-canvas);
+        color: var(--cq-text-primary);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--cq-lilac-strong);
+        outline-offset: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 50;
+}
+
+.skip-link:focus {
+    left: 1rem;
+    top: 1rem;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* Readable lesson prose styling (68ch max measure, calm editorial spacing) */
+.cq-prose {
+    max-width: 68ch;
+    font-size: 1rem;
+    line-height: 1.72;
+    color: var(--cq-text-primary);
+}
+
+.cq-prose p + p {
+    margin-top: 0.875rem;
+}
+
+.cq-prose ul,
+.cq-prose ol {
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
+    padding-left: 1.35rem;
+}
+
+.cq-prose ul {
+    list-style-type: disc;
+}
+
+.cq-prose ol {
+    list-style-type: decimal;
+}
+
+.cq-prose li + li {
+    margin-top: 0.4rem;
+}
+
+.cq-prose strong {
+    font-weight: 600;
+    color: var(--cq-text-primary);
+}
+
+.cq-prose code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    padding: 0.15rem 0.4rem;
+    border-radius: 0.5rem;
+    background-color: var(--cq-surface-muted);
+}
+
+/* ==========================================================================
+ * Smooth Editorial Motion System (GPU-composited transform & opacity only)
+ * ========================================================================== */
+:root {
+    --cq-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cq-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes cq-arc-draw {
+    from {
+        stroke-dashoffset: var(--cq-arc-length, 310);
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes cq-bar-rise {
+    from {
+        transform: scaleY(0.08);
+        opacity: 0.4;
+    }
+    to {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+}
+
+.cq-enter {
+    animation: cq-enter 420ms var(--cq-ease) both;
+}
+
+.cq-stagger > * {
+    animation: cq-enter 440ms var(--cq-ease) both;
+}
+
+.cq-stagger > *:nth-child(1) { animation-delay: 20ms; }
+.cq-stagger > *:nth-child(2) { animation-delay: 65ms; }
+.cq-stagger > *:nth-child(3) { animation-delay: 110ms; }
+.cq-stagger > *:nth-child(4) { animation-delay: 155ms; }
+.cq-stagger > *:nth-child(5) { animation-delay: 200ms; }
+.cq-stagger > *:nth-child(6) { animation-delay: 245ms; }
+.cq-stagger > *:nth-child(n+7) { animation-delay: 280ms; }
+
+.cq-card-lift {
+    transition:
+        transform 240ms var(--cq-ease),
+        box-shadow 240ms var(--cq-ease),
+        background-color 200ms var(--cq-ease);
+}
+
+.cq-card-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px -16px rgba(22, 24, 29, 0.16);
+}
+
+.dark .cq-card-lift:hover {
+    box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.55);
+}
+
+.cq-arc-animate {
+    animation: cq-arc-draw 850ms var(--cq-ease) 120ms both;
+}
+
+.cq-bar-animate {
+    transform-origin: bottom;
+    animation: cq-bar-rise 560ms var(--cq-ease) both;
+}
+
+.cq-progress-fill {
+    transition: width 600ms var(--cq-ease);
+}
