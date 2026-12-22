@@ -12,32 +12,48 @@
                     </p>
                 </div>
                 <x-button type="button" variant="secondary" size="sm" wire:click="retake">
-                    <x-lucide-rotate-ccw class="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Retake Quiz</span>
+                    <x-lucide-shuffle class="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Retake (Shuffled)</span>
                 </x-button>
             </div>
         </x-alert>
-    @elseif ($attemptCount > 0)
-        <div class="flex items-center justify-between rounded-lg border border-border bg-surface-muted px-4 py-2.5 text-xs text-ink-secondary">
-            <span>Previous attempts: {{ $attemptCount }} &bull; Best score: <strong class="text-ink">{{ $bestPercentage }}%</strong></span>
-            <span>Passing threshold: {{ $quiz->passing_score_percentage }}%</span>
+    @else
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-[18px] bg-surface-muted px-4 py-2.5 text-xs text-ink-secondary">
+            <div class="flex flex-wrap items-center gap-2">
+                <x-badge variant="white">
+                    <x-lucide-shuffle class="h-3 w-3" aria-hidden="true" />
+                    <span>Questions &amp; options randomized</span>
+                </x-badge>
+                @if ($attemptCount > 0)
+                    <span>Attempts: {{ $attemptCount }} &bull; Best: <strong class="text-ink">{{ $bestPercentage }}%</strong></span>
+                @endif
+            </div>
+            <button
+                type="button"
+                wire:click="retake"
+                class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-surface px-3 py-1 font-semibold text-ink transition-colors hover:bg-lilac"
+            >
+                <x-lucide-shuffle class="h-3 w-3" aria-hidden="true" />
+                <span>Reshuffle</span>
+            </button>
         </div>
     @endif
 
-    <form wire:submit="submit" class="space-y-5">
-        @foreach ($quiz->questions as $index => $question)
+    <form wire:submit="submit" class="cq-stagger space-y-5">
+        @foreach ($orderedQuestions as $index => $question)
             @php
                 $selectedIndex = $submitted && $latestAttempt
                     ? ($latestAttempt->answers[(string) $question->id] ?? null)
                     : null;
                 $isQuestionCorrect = $submitted && $selectedIndex === $question->correct_option_index;
+                $displayOptionIndices = $optionOrders[$question->id] ?? array_keys($question->options);
             @endphp
 
             <x-card class="space-y-4">
                 <div class="flex items-start justify-between gap-3">
                     <div class="space-y-1">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Question {{ $index + 1 }} of {{ $quiz->questions->count() }}</p>
-                        <h2 class="text-base font-semibold text-ink">{{ $question->question_text }}</h2>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Question {{ $index + 1 }} of {{ $orderedQuestions->count() }}</p>
+                        <h2 class="text-base font-bold text-ink">{{ $question->question_text }}</h2>
                     </div>
 
                     @if ($submitted)
@@ -48,13 +64,14 @@
                 </div>
 
                 @if ($question->code_snippet)
-                    <pre class="overflow-x-auto rounded-lg border border-border bg-slate-950 p-4 font-mono text-sm text-slate-100"><code>{{ $question->code_snippet }}</code></pre>
+                    <pre class="overflow-x-auto rounded-2xl bg-slate-950 p-4 font-mono text-sm text-slate-100"><code>{{ $question->code_snippet }}</code></pre>
                 @endif
 
                 <fieldset class="space-y-2" @disabled($submitted)>
                     <legend class="sr-only">Options for Question {{ $index + 1 }}</legend>
-                    @foreach ($question->options as $optIndex => $optionText)
+                    @foreach ($displayOptionIndices as $optIndex)
                         @php
+                            $optionText = $question->options[$optIndex] ?? '';
                             $highlight = '';
                             if ($submitted) {
                                 if ($optIndex === $question->correct_option_index) {
@@ -64,13 +81,13 @@
                                 }
                             }
                         @endphp
-                        <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-canvas px-3.5 py-2.5 text-sm text-ink {{ $highlight }}">
+                        <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border border-border bg-canvas px-4 py-2.5 text-sm text-ink transition-colors hover:border-ink/40 {{ $highlight }}">
                             <input
                                 type="radio"
                                 wire:model="answers.{{ $question->id }}"
                                 value="{{ $optIndex }}"
                                 @disabled($submitted)
-                                class="h-4 w-4 accent-teal-600"
+                                class="h-4 w-4 accent-slate-900 dark:accent-white"
                             />
                             <span>{{ $optionText }}</span>
                         </label>
@@ -82,7 +99,7 @@
                 @enderror
 
                 @if ($submitted)
-                    <div class="rounded-lg border border-border bg-canvas p-3.5 text-xs leading-relaxed text-ink-secondary">
+                    <div class="rounded-2xl bg-canvas p-3.5 text-xs leading-relaxed text-ink-secondary">
                         <strong class="text-ink">Why:</strong> {{ $question->explanation }}
                     </div>
                 @endif
