@@ -65,6 +65,11 @@
                     <span>Challenges &amp; Quizzes</span>
                 </x-nav-link>
 
+                <x-nav-link :href="route('practice.index')" :active="request()->routeIs('practice.*')">
+                    <x-lucide-dumbbell class="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Practice Lab</span>
+                </x-nav-link>
+
                 <x-nav-link :href="route('achievements.index')" :active="request()->routeIs('achievements.*')">
                     <x-lucide-trophy class="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>Achievements</span>
