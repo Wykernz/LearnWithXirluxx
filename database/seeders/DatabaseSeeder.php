@@ -23,10 +23,14 @@ class DatabaseSeeder extends Seeder
             PhpLaravelCurriculumSeeder::class,
             PhpLaravelAdvancedCurriculumSeeder::class,
             StarterPathsCurriculumSeeder::class,
+            NextJsFoundationsCurriculumSeeder::class,
+            NextJsFullStackCurriculumSeeder::class,
             ExerciseAndQuizSeeder::class,
             AdvancedPracticeSeeder::class,
+            NextJsPracticeSeeder::class,
             GamificationSeeder::class,
             ProjectAndJobReadinessSeeder::class,
+            NextJsProjectsSeeder::class,
         ]);
 
         // Demo accounts are strictly limited to non-production environments.
