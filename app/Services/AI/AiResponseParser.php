@@ -56,7 +56,39 @@ class AiResponseParser
             ];
         }
 
+        return $this->parseText($text, $expectStructuredDebug, $promptTokens, $completionTokens);
+    }
+
+    /**
+     * Parse plain or structured JSON text from any normalized Multi-LLM provider response.
+     *
+     * @return array{
+     *     ok: bool,
+     *     content: string,
+     *     structured_payload: ?array<string, string>,
+     *     prompt_tokens: ?int,
+     *     completion_tokens: ?int,
+     *     error_code: ?string
+     * }
+     */
+    public function parseText(
+        string $text,
+        bool $expectStructuredDebug,
+        ?int $promptTokens = null,
+        ?int $completionTokens = null,
+    ): array {
         $trimmed = trim($text);
+
+        if ($trimmed === '') {
+            return [
+                'ok' => false,
+                'content' => '',
+                'structured_payload' => null,
+                'prompt_tokens' => $promptTokens,
+                'completion_tokens' => $completionTokens,
+                'error_code' => 'empty_response',
+            ];
+        }
 
         if (! $expectStructuredDebug) {
             return [

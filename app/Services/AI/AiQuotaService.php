@@ -12,6 +12,10 @@ use Illuminate\Support\Facades\RateLimiter;
 
 class AiQuotaService
 {
+    public function __construct(
+        private readonly ModelRegistryService $registry,
+    ) {}
+
     /**
      * Verify whether the learner can make an AI Tutor request right now.
      *
@@ -42,10 +46,10 @@ class AiQuotaService
             ];
         }
 
-        if (blank(config('services.gemini.api_key'))) {
+        if (! $this->registry->hasAnyConfiguredProvider()) {
             return [
                 'allowed' => false,
-                'reason' => 'Gemini API key is not configured yet. Add GEMINI_API_KEY in your .env file to enable live AI Tutor replies—your lessons, exercises, and built-in hints continue working normally.',
+                'reason' => 'Gemini API key is not configured yet. Add GEMINI_API_KEY (or another supported AI provider key) in your .env file to enable live AI Tutor replies—your lessons, exercises, and built-in hints continue working normally.',
                 'error_code' => 'missing_api_key',
                 'used_today' => $usedToday,
                 'daily_limit' => $dailyLimit,
