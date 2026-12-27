@@ -31,6 +31,7 @@ class DatabaseSeeder extends Seeder
             GamificationSeeder::class,
             ProjectAndJobReadinessSeeder::class,
             NextJsProjectsSeeder::class,
+            AiModelRegistrySeeder::class,
         ]);
 
         // Demo accounts are strictly limited to non-production environments.
