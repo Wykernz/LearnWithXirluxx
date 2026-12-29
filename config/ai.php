@@ -15,6 +15,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Intelligent Routing & Fallback Guardrails
+    |--------------------------------------------------------------------------
+    */
+    'routing' => [
+        'default_max_retries' => (int) env('AI_ROUTING_DEFAULT_MAX_RETRIES', 0),
+        'max_retries_cap' => 2,
+        'default_allow_paid_fallback' => false,
+        'transient_error_codes' => [
+            'connection_timeout',
+            'http_500',
+            'http_502',
+            'http_503',
+            'http_504',
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Multi-LLM Provider Configurations (Server-Side Only — Never Expose to JS)
     |--------------------------------------------------------------------------
     */
