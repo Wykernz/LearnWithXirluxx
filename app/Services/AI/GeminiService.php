@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Services\AI;
 
+use App\Enums\AiRequestCategory;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\AiUsageLog;
 use App\Models\User;
+use App\Services\AI\Routing\CategoryDetector;
 
 class GeminiService
 {
@@ -16,10 +18,12 @@ class GeminiService
         private readonly AiPromptBuilder $promptBuilder,
         private readonly AiResponseParser $responseParser,
         private readonly ModelRegistryService $registry,
+        private readonly AiOrchestratorService $orchestrator,
+        private readonly CategoryDetector $categoryDetector,
     ) {}
 
     /**
-     * Send a learner prompt (and optional broken code) through the configured AI provider and persist the turn.
+     * Send a learner prompt (and optional broken code) through the routed Multi-LLM orchestrator and persist the turn.
      *
      * @return array{
      *     ok: bool,
@@ -35,13 +39,19 @@ class GeminiService
         ?string $submittedCode = null,
         bool $isDebugging = false,
         bool $requestNextHint = false,
+        ?AiRequestCategory $category = null,
     ): array {
-        $target = $this->registry->resolveDefaultTarget();
-        $model = $target['model_id'];
+        $resolvedCategory = $category ?? $this->categoryDetector->detect(
+            $userMessage,
+            $isDebugging,
+            filled($submittedCode),
+        );
+
+        $defaultTarget = $this->registry->resolveDefaultTarget();
         $quota = $this->quotaService->check($user);
 
         if (! $quota['allowed']) {
-            $this->logUsage($user, $conversation, $model, null, null, null, $quota['error_code'] ?? 'quota_exceeded', $quota['error_code']);
+            $this->logUsage($user, $conversation, $defaultTarget['model_id'], null, null, null, $quota['error_code'] ?? 'quota_exceeded', $quota['error_code']);
 
             return [
                 'ok' => false,
@@ -73,27 +83,37 @@ class GeminiService
 
         $this->quotaService->hitRateLimit($user);
 
-        $driver = $this->registry->driver($target['provider']);
-        $result = $driver->complete(
-            model: $model,
+        $result = $this->orchestrator->complete(
+            category: $resolvedCategory,
             systemInstruction: $normalizedPrompt['system_instruction'],
             messages: $normalizedPrompt['messages'],
             options: $normalizedPrompt['options'],
         );
 
-        if (! $result['ok']) {
-            $logStatus = $this->mapErrorCodeToLogStatus($result['error_code']);
-            $this->logUsage(
-                $user,
-                $conversation,
-                $model,
-                $result['prompt_tokens'],
-                $result['completion_tokens'],
-                $result['latency_ms'],
-                $logStatus,
-                $result['error_code'],
-            );
+        // Log any intermediate failed attempts prior to the final attempt.
+        $attempts = $result['attempts'];
+        $finalAttemptIndex = count($attempts) - 1;
 
+        foreach ($attempts as $idx => $attempt) {
+            if ($idx === $finalAttemptIndex && $result['ok']) {
+                continue;
+            }
+
+            if (! $attempt['ok']) {
+                $this->logUsage(
+                    $user,
+                    $conversation,
+                    $attempt['model'],
+                    $attempt['prompt_tokens'],
+                    $attempt['completion_tokens'],
+                    $attempt['latency_ms'],
+                    $this->mapErrorCodeToLogStatus($attempt['error_code']),
+                    $attempt['error_code'],
+                );
+            }
+        }
+
+        if (! $result['ok']) {
             return [
                 'ok' => false,
                 'message' => null,
@@ -101,6 +121,8 @@ class GeminiService
                 'error_code' => $result['error_code'] === 'connection_timeout' ? 'network_error' : $result['error_code'],
             ];
         }
+
+        $activeModel = $result['model'] ?? $defaultTarget['model_id'];
 
         $parsed = $this->responseParser->parseText(
             $result['content'],
@@ -113,7 +135,7 @@ class GeminiService
             $this->logUsage(
                 $user,
                 $conversation,
-                $model,
+                $activeModel,
                 $parsed['prompt_tokens'],
                 $parsed['completion_tokens'],
                 $result['latency_ms'],
@@ -145,7 +167,7 @@ class GeminiService
         $this->logUsage(
             $user,
             $conversation,
-            $model,
+            $activeModel,
             $parsed['prompt_tokens'],
             $parsed['completion_tokens'],
             $result['latency_ms'],
