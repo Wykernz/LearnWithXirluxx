@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
+use App\Enums\AiRequestCategory;
 use App\Jobs\GeneratePracticeExerciseJob;
 use App\Models\AiConversation;
 use App\Models\Lesson;
@@ -88,7 +89,7 @@ class AiTutorChat extends Component
     {
         $this->prompt = 'Please explain the core concept of this lesson in simpler everyday language with one short analogy.';
         $this->debugMode = false;
-        $this->send($gemini);
+        $this->send($gemini, category: AiRequestCategory::ProgrammingExplanation->value);
     }
 
     public function requestNextHint(GeminiService $gemini): void
@@ -119,7 +120,7 @@ class AiTutorChat extends Component
         $this->infoBanner = 'Queued a custom practice exercise! Refresh in a moment (or run your queue worker) to see it in this thread.';
     }
 
-    public function send(GeminiService $gemini, bool $requestNextHint = false): void
+    public function send(GeminiService $gemini, bool $requestNextHint = false, ?string $category = null): void
     {
         $user = Auth::user();
         if (! $user) {
@@ -152,6 +153,7 @@ class AiTutorChat extends Component
             submittedCode: filled($this->submittedCode) ? $this->submittedCode : null,
             isDebugging: $isDebugging,
             requestNextHint: $requestNextHint,
+            category: $category !== null ? AiRequestCategory::tryFrom($category) : null,
         );
 
         if (! $result['ok']) {
