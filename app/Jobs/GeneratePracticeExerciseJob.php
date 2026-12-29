@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Enums\AiRequestCategory;
 use App\Models\AiConversation;
 use App\Models\User;
 use App\Services\AI\GeminiService;
@@ -42,6 +43,7 @@ class GeneratePracticeExerciseJob implements ShouldQueue
             submittedCode: null,
             isDebugging: false,
             requestNextHint: false,
+            category: AiRequestCategory::QuizGeneration,
         );
     }
 }
