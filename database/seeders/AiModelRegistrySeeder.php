@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Enums\AiProvider;
+use App\Enums\AiRequestCategory;
 use App\Models\AiModel;
+use App\Models\AiRoutingRule;
 use Illuminate\Database\Seeder;
 
 class AiModelRegistrySeeder extends Seeder
@@ -141,6 +143,66 @@ class AiModelRegistrySeeder extends Seeder
                     'model_id' => $model['model_id'],
                 ],
                 $model,
+            );
+        }
+
+        $this->seedDefaultRoutingRules();
+    }
+
+    private function seedDefaultRoutingRules(): void
+    {
+        $byKey = AiModel::query()
+            ->get()
+            ->keyBy(fn (AiModel $m): string => $m->provider->value.':'.$m->model_id);
+
+        $idFor = static fn (string $key): ?int => $byKey->get($key)?->id;
+
+        $rules = [
+            AiRequestCategory::ProgrammingExplanation->value => [
+                'primary' => 'gemini:gemini-3.5-flash-lite',
+                'fallbacks' => ['openrouter:meta-llama/llama-3.3-70b-instruct:free', 'groq:llama-3.3-70b-versatile'],
+            ],
+            AiRequestCategory::ComplexDebugging->value => [
+                'primary' => 'gemini:gemini-3.5-flash-lite',
+                'fallbacks' => ['openrouter:qwen/qwen-2.5-coder-32b-instruct:free', 'groq:llama-3.3-70b-versatile'],
+            ],
+            AiRequestCategory::CodeReview->value => [
+                'primary' => 'openrouter:qwen/qwen-2.5-coder-32b-instruct:free',
+                'fallbacks' => ['gemini:gemini-3.5-flash-lite', 'nvidia_nim:meta/llama-3.1-70b-instruct'],
+            ],
+            AiRequestCategory::QuizGeneration->value => [
+                'primary' => 'groq:llama-3.1-8b-instant',
+                'fallbacks' => ['gemini:gemini-3.5-flash-lite', 'cerebras:llama-3.3-70b'],
+            ],
+            AiRequestCategory::AnswerEvaluation->value => [
+                'primary' => 'gemini:gemini-3.5-flash-lite',
+                'fallbacks' => ['openrouter:meta-llama/llama-3.3-70b-instruct:free', 'groq:llama-3.3-70b-versatile'],
+            ],
+            AiRequestCategory::DocumentAnalysis->value => [
+                'primary' => 'gemini:gemini-3.5-flash-lite',
+                'fallbacks' => ['openrouter:meta-llama/llama-3.3-70b-instruct:free', 'groq:llama-3.3-70b-versatile'],
+            ],
+            AiRequestCategory::SimpleChat->value => [
+                'primary' => 'gemini:gemini-3.5-flash-lite',
+                'fallbacks' => ['groq:llama-3.1-8b-instant', 'cloudflare:@cf/meta/llama-3.3-70b-instruct-fp8-fast'],
+            ],
+        ];
+
+        foreach ($rules as $category => $definition) {
+            $fallbackIds = array_values(array_filter(
+                array_map($idFor, $definition['fallbacks']),
+                static fn (?int $id): bool => $id !== null,
+            ));
+
+            AiRoutingRule::query()->updateOrCreate(
+                ['category' => $category],
+                [
+                    'primary_ai_model_id' => $idFor($definition['primary']),
+                    'fallback_model_ids' => $fallbackIds,
+                    'allow_paid_fallback' => false,
+                    'max_retries' => 0,
+                    'is_enabled' => true,
+                ],
             );
         }
     }
