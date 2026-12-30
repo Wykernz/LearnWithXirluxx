@@ -29,6 +29,7 @@ interface AiProviderContract
      *     content: string,
      *     prompt_tokens: ?int,
      *     completion_tokens: ?int,
+     *     quota_remaining: ?int,
      *     latency_ms: int,
      *     http_status: ?int,
      *     error_code: ?string,
