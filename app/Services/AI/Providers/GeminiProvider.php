@@ -149,6 +149,8 @@ class GeminiProvider implements AiProviderContract
         $completionTokens = isset($raw['usageMetadata']['candidatesTokenCount'])
             ? (int) $raw['usageMetadata']['candidatesTokenCount']
             : null;
+        $quotaHeader = $response->header('x-ratelimit-remaining-requests');
+        $quotaRemaining = is_numeric($quotaHeader) ? max(0, (int) $quotaHeader) : null;
 
         $text = data_get($raw, 'candidates.0.content.parts.0.text');
         if (! is_string($text) || trim($text) === '') {
@@ -159,6 +161,7 @@ class GeminiProvider implements AiProviderContract
                 'content' => '',
                 'prompt_tokens' => $promptTokens,
                 'completion_tokens' => $completionTokens,
+                'quota_remaining' => $quotaRemaining,
                 'latency_ms' => $latencyMs,
                 'http_status' => $response->status(),
                 'error_code' => 'empty_response',
@@ -174,6 +177,7 @@ class GeminiProvider implements AiProviderContract
             'content' => trim($text),
             'prompt_tokens' => $promptTokens,
             'completion_tokens' => $completionTokens,
+            'quota_remaining' => $quotaRemaining,
             'latency_ms' => $latencyMs,
             'http_status' => $response->status(),
             'error_code' => null,
@@ -216,6 +220,7 @@ class GeminiProvider implements AiProviderContract
             'content' => '',
             'prompt_tokens' => null,
             'completion_tokens' => null,
+            'quota_remaining' => null,
             'latency_ms' => $latencyMs,
             'http_status' => $httpStatus,
             'error_code' => $errorCode,
