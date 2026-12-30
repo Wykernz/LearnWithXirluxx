@@ -6,6 +6,7 @@ namespace App\Services\AI\Providers;
 
 use App\Contracts\AiProviderContract;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -122,6 +123,7 @@ abstract class AbstractOpenAiCompatibleProvider implements AiProviderContract
         $completionTokens = is_numeric(data_get($raw, 'usage.completion_tokens'))
             ? (int) data_get($raw, 'usage.completion_tokens')
             : null;
+        $quotaRemaining = $this->extractQuotaRemaining($response);
 
         if (! is_string($content) || trim($content) === '') {
             return [
@@ -131,6 +133,7 @@ abstract class AbstractOpenAiCompatibleProvider implements AiProviderContract
                 'content' => '',
                 'prompt_tokens' => $promptTokens,
                 'completion_tokens' => $completionTokens,
+                'quota_remaining' => $quotaRemaining,
                 'latency_ms' => $latencyMs,
                 'http_status' => $response->status(),
                 'error_code' => 'empty_response',
@@ -146,12 +149,25 @@ abstract class AbstractOpenAiCompatibleProvider implements AiProviderContract
             'content' => trim($content),
             'prompt_tokens' => $promptTokens,
             'completion_tokens' => $completionTokens,
+            'quota_remaining' => $quotaRemaining,
             'latency_ms' => $latencyMs,
             'http_status' => $response->status(),
             'error_code' => null,
             'error_message' => null,
             'raw' => $raw,
         ];
+    }
+
+    protected function extractQuotaRemaining(Response $response): ?int
+    {
+        foreach (['x-ratelimit-remaining-requests', 'ratelimit-remaining', 'x-ratelimit-remaining'] as $header) {
+            $value = $response->header($header);
+            if (is_numeric($value)) {
+                return max(0, (int) $value);
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -252,6 +268,7 @@ abstract class AbstractOpenAiCompatibleProvider implements AiProviderContract
             'content' => '',
             'prompt_tokens' => null,
             'completion_tokens' => null,
+            'quota_remaining' => null,
             'latency_ms' => $latencyMs,
             'http_status' => $httpStatus,
             'error_code' => $errorCode,
