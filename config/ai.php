@@ -33,6 +33,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Safe Shared Response Caching (Generic Non-Personalized Prompts Only)
+    |--------------------------------------------------------------------------
+    */
+    'cache' => [
+        'enabled' => (bool) env('AI_CACHE_ENABLED', true),
+        'ttl_seconds' => (int) env('AI_CACHE_TTL_SECONDS', 3600),
+        'key_prefix' => 'xirluxx:ai:shared:v1:',
+        'max_prompt_length' => 400,
+        'cacheable_categories' => [
+            'programming_explanation',
+            'quiz_generation',
+            'simple_chat',
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Multi-LLM Provider Configurations (Server-Side Only — Never Expose to JS)
     |--------------------------------------------------------------------------
     */
