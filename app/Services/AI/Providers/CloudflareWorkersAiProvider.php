@@ -126,6 +126,8 @@ class CloudflareWorkersAiProvider implements AiProviderContract
         $completionTokens = is_numeric(data_get($raw, 'result.usage.completion_tokens'))
             ? (int) data_get($raw, 'result.usage.completion_tokens')
             : null;
+        $quotaHeader = $response->header('x-ratelimit-remaining-requests');
+        $quotaRemaining = is_numeric($quotaHeader) ? max(0, (int) $quotaHeader) : null;
 
         if (! is_string($content) || trim($content) === '') {
             return [
@@ -135,6 +137,7 @@ class CloudflareWorkersAiProvider implements AiProviderContract
                 'content' => '',
                 'prompt_tokens' => $promptTokens,
                 'completion_tokens' => $completionTokens,
+                'quota_remaining' => $quotaRemaining,
                 'latency_ms' => $latencyMs,
                 'http_status' => $response->status(),
                 'error_code' => 'empty_response',
@@ -150,6 +153,7 @@ class CloudflareWorkersAiProvider implements AiProviderContract
             'content' => trim($content),
             'prompt_tokens' => $promptTokens,
             'completion_tokens' => $completionTokens,
+            'quota_remaining' => $quotaRemaining,
             'latency_ms' => $latencyMs,
             'http_status' => $response->status(),
             'error_code' => null,
@@ -187,6 +191,7 @@ class CloudflareWorkersAiProvider implements AiProviderContract
             'content' => '',
             'prompt_tokens' => null,
             'completion_tokens' => null,
+            'quota_remaining' => null,
             'latency_ms' => $latencyMs,
             'http_status' => $httpStatus,
             'error_code' => $errorCode,
