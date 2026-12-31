@@ -110,4 +110,6 @@ Route::middleware(['auth', 'role:admin'])
 
         Route::get('/ai-settings', [AdminAiSettingsController::class, 'index'])->name('ai-settings.index');
         Route::put('/ai-settings', [AdminAiSettingsController::class, 'update'])->name('ai-settings.update');
+        Route::put('/ai-settings/models/{aiModel}', [AdminAiSettingsController::class, 'updateModel'])->name('ai-settings.models.update');
+        Route::put('/ai-settings/routing/{rule}', [AdminAiSettingsController::class, 'updateRoutingRule'])->name('ai-settings.routing.update');
     });
