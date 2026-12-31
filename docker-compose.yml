@@ -1,0 +1,35 @@
+# Optional reference compose file for environments with Docker Desktop installed.
+# Pass real secrets via shell environment variables — never hardcode secrets here.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: codequest
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+
+  express-realtime:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./services/realtime-express:/app
+    command: sh -c "npm ci && npm run build && npm start"
+    environment:
+      PORT: 4000
+      LARAVEL_API_URL: http://host.docker.internal:8000
+      CODEQUEST_JWT_SECRET: ${CODEQUEST_JWT_SECRET}
+      CODEQUEST_INTERNAL_WEBHOOK_SECRET: ${CODEQUEST_INTERNAL_WEBHOOK_SECRET}
+    ports:
+      - "4000:4000"
+
+  grading-dotnet:
+    image: mcr.microsoft.com/dotnet/aspnet:10.0
+    working_dir: /app
+    environment:
+      ASPNETCORE_URLS: http://+:5050
+      ConnectionStrings__CodeQuestDb: ${DATABASE_URL}
+      CodeQuest__JwtSecret: ${CODEQUEST_JWT_SECRET}
+    ports:
+      - "5050:5050"
