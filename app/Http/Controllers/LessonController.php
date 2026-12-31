@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Lesson;
+use App\Services\AI\Professor\ProfessorPromptService;
 use App\Services\Learning\LessonProgressService;
 use App\Services\Learning\PrerequisiteService;
 use App\Services\Learning\RoadmapService;
@@ -18,6 +19,7 @@ class LessonController extends Controller
         private readonly RoadmapService $roadmaps,
         private readonly PrerequisiteService $prerequisites,
         private readonly LessonProgressService $progressService,
+        private readonly ProfessorPromptService $professorPrompt,
     ) {}
 
     public function index(Request $request): View|RedirectResponse
@@ -75,6 +77,7 @@ class LessonController extends Controller
             'previousLesson' => $neighbors['previous'],
             'nextLesson' => $neighbors['next'],
             'canAccessNext' => $canAccessNext,
+            'copyableTopicPrompt' => $this->professorPrompt->buildCopyableTopicPrompt($user, $lesson),
         ]);
     }
 
