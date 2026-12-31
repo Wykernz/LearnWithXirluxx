@@ -7,7 +7,7 @@
                     {{ $roadmap['completed_required_lessons'] }}/{{ $roadmap['total_required_lessons'] }} required ({{ $roadmap['overall_percentage'] }}%)
                 </x-badge>
             </div>
-            <h2 class="text-xl font-extrabold tracking-tight text-ink">8-Stage Structured Roadmap</h2>
+            <h2 class="text-xl font-extrabold tracking-tight text-ink">{{ $roadmap['stages']->count() }}-Stage Structured Roadmap</h2>
             <p class="text-sm text-ink-secondary">
                 Required lessons unlock step by step once prerequisites are mastered. Optional topics never block your track.
             </p>
