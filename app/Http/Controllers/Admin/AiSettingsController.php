@@ -34,7 +34,10 @@ class AiSettingsController extends Controller
             'updated_by' => $request->user()->id,
         ];
 
-        // Preserve existing parallel & paid-fallback flags when omitted (keeps legacy forms/tests backward-compatible).
+        // Preserve existing unlimited, parallel & paid-fallback flags when omitted (keeps legacy forms/tests backward-compatible).
+        if ($request->has('parallel_controls_present') || $request->has('unlimited_mode')) {
+            $payload['unlimited_mode'] = $request->boolean('unlimited_mode');
+        }
         if ($request->has('parallel_controls_present') || $request->has('parallel_enabled')) {
             $payload['parallel_enabled'] = $request->boolean('parallel_enabled');
         }

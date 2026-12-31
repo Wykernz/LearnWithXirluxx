@@ -30,12 +30,26 @@
                 </select>
             </div>
 
-            <div class="rounded-lg border border-border bg-canvas p-3 text-xs space-y-1">
+            <div class="rounded-lg border border-border bg-canvas p-3 text-xs space-y-1.5">
                 <div class="flex items-center justify-between">
                     <span class="font-medium text-ink-secondary">Daily Quota</span>
-                    <span class="font-mono font-semibold text-ink">{{ $quota['remaining_today'] }}/{{ $quota['daily_limit'] }} left</span>
+                    @if (! empty($quota['unlimited']))
+                        <x-badge variant="success">Unlimited</x-badge>
+                    @else
+                        <span class="font-mono font-semibold text-ink">{{ $quota['remaining_today'] }}/{{ $quota['daily_limit'] }} left</span>
+                    @endif
                 </div>
                 <p class="text-[11px] text-ink-muted">Model: <code>{{ $modelName }}</code></p>
+                @if (! empty($configuredFreeProviders))
+                    <div class="space-y-1 pt-0.5">
+                        <p class="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Active Free AIs</p>
+                        <div class="flex flex-wrap gap-1">
+                            @foreach ($configuredFreeProviders as $providerLabel)
+                                <x-badge variant="sage">{{ $providerLabel }}</x-badge>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
                 @if (! empty($isProfessorMode))
                     <div class="pt-1">
                         <x-badge variant="lilac">Elite SWE Professor Mode</x-badge>
@@ -216,7 +230,7 @@
                     @if ($parallelEnabled)
                         <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-ink-secondary">
                             <input type="checkbox" wire:model.live="useParallelMode" class="h-4 w-4 rounded border-border-strong accent-teal-600" />
-                            <span>Deep Multi-Model Analysis (complex tasks)</span>
+                            <span>Use multiple free AIs simultaneously</span>
                         </label>
                     @endif
                 </div>

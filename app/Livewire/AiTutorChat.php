@@ -11,6 +11,7 @@ use App\Models\AiSetting;
 use App\Models\Lesson;
 use App\Services\AI\AiQuotaService;
 use App\Services\AI\GeminiService;
+use App\Services\AI\ModelRegistryService;
 use App\Services\AI\Professor\ProfessorPromptService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -37,6 +38,8 @@ class AiTutorChat extends Component
 
     public function mount(?Lesson $initialLesson = null): void
     {
+        $this->useParallelMode = AiSetting::current()->parallel_enabled;
+
         $user = Auth::user();
         if (! $user) {
             return;
@@ -207,8 +210,11 @@ class AiTutorChat extends Component
         return $conversation;
     }
 
-    public function render(AiQuotaService $quotaService, ProfessorPromptService $professorPrompt): View
-    {
+    public function render(
+        AiQuotaService $quotaService,
+        ProfessorPromptService $professorPrompt,
+        ModelRegistryService $registry,
+    ): View {
         $user = Auth::user();
 
         /** @var Collection<int, AiConversation> $conversations */
@@ -236,6 +242,11 @@ class AiTutorChat extends Component
             ->orderBy('id')
             ->get(['id', 'title', 'slug']);
 
+        $configuredFreeProviders = array_map(
+            static fn ($provider): string => $provider->label(),
+            $registry->configuredProviders(),
+        );
+
         return view('livewire.ai-tutor-chat', [
             'conversations' => $conversations,
             'activeConversation' => $activeConversation,
@@ -243,6 +254,7 @@ class AiTutorChat extends Component
             'quota' => $quotaService->check($user),
             'modelName' => config('services.gemini.model', 'gemini-2.5-flash'),
             'parallelEnabled' => AiSetting::current()->parallel_enabled,
+            'configuredFreeProviders' => $configuredFreeProviders,
             'isProfessorMode' => $professorPrompt->shouldUseProfessorMode($selectedLesson),
         ]);
     }

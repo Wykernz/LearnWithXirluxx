@@ -9,6 +9,7 @@ return [
     |--------------------------------------------------------------------------
     */
     'default_provider' => env('AI_DEFAULT_PROVIDER', 'gemini'),
+    'unlimited_chat' => (bool) env('AI_UNLIMITED_CHAT', true),
     'allow_paid_models' => (bool) env('AI_ALLOW_PAID_MODELS', false),
     'default_timeout_seconds' => (int) env('AI_TIMEOUT_SECONDS', 20),
     'default_max_output_tokens' => (int) env('AI_MAX_OUTPUT_TOKENS', 1024),
@@ -50,19 +51,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Multi-Model Parallel Processing (Disabled by Default for Simple Requests)
+    | Multi-Model Parallel Processing (Simultaneous Free AIs Enabled by Default)
     |--------------------------------------------------------------------------
     */
     'parallel' => [
-        'enabled' => (bool) env('AI_PARALLEL_ENABLED', false),
-        'max_models' => (int) env('AI_PARALLEL_MAX_MODELS', 2),
-        'hard_max_models' => 3,
+        'enabled' => (bool) env('AI_PARALLEL_ENABLED', true),
+        'max_models' => (int) env('AI_PARALLEL_MAX_MODELS', 6),
+        'hard_max_models' => 6,
         'timeout_seconds' => (int) env('AI_PARALLEL_TIMEOUT_SECONDS', 20),
         'eligible_categories' => [
+            'programming_explanation',
             'complex_debugging',
             'code_review',
-            'document_analysis',
+            'quiz_generation',
             'answer_evaluation',
+            'document_analysis',
+            'simple_chat',
         ],
     ],
 

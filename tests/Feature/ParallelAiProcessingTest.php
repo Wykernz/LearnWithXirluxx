@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use App\Enums\AiRequestCategory;
 use App\Models\AiConversation;
+use App\Models\AiModel;
 use App\Models\AiSetting;
 use App\Models\AiUsageLog;
 use App\Models\User;
+use App\Services\AI\AiQuotaService;
 use App\Services\AI\GeminiService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
@@ -18,63 +20,108 @@ beforeEach(function () {
     $this->seed();
 });
 
-test('parallel execution invokes configured models concurrently and logs usage per model', function () {
+test('unlimited chat mode bypasses daily and per-minute quota limits completely', function () {
     config()->set('services.gemini.api_key', 'test-gemini-key');
-    config()->set('ai.providers.openrouter.api_key', 'test-or-key');
-    config()->set('ai.providers.groq.api_key', 'test-groq-key');
 
     AiSetting::query()->create([
         'is_enabled' => true,
-        'daily_user_limit' => 20,
-        'requests_per_minute' => 10,
+        'daily_user_limit' => 1,
+        'requests_per_minute' => 1,
+        'unlimited_mode' => true,
         'parallel_enabled' => true,
-        'max_parallel_models' => 3,
+        'max_parallel_models' => 6,
+        'parallel_timeout_seconds' => 15,
+    ]);
+
+    $user = User::factory()->create();
+
+    // Seed far more successful logs than daily_user_limit
+    for ($i = 0; $i < 5; $i++) {
+        AiUsageLog::query()->create([
+            'user_id' => $user->id,
+            'model' => 'gemini-3.5-flash-lite',
+            'status' => 'success',
+        ]);
+    }
+
+    $quota = app(AiQuotaService::class);
+    $check = $quota->check($user);
+
+    expect($check['allowed'])->toBeTrue()
+        ->and($check['unlimited'])->toBeTrue()
+        ->and($check['remaining_today'])->toBeNull();
+
+    $quota->hitRateLimit($user);
+    $quota->hitRateLimit($user);
+
+    expect($quota->check($user)['allowed'])->toBeTrue();
+});
+
+test('simultaneous free AI mode runs 4 configured free providers concurrently across simple chat and excludes paid models', function () {
+    config()->set('services.gemini.api_key', 'test-gemini-key');
+    config()->set('ai.providers.openrouter.api_key', 'test-or-key');
+    config()->set('ai.providers.groq.api_key', 'test-groq-key');
+    config()->set('ai.providers.cerebras.api_key', 'test-cerebras-key');
+
+    // Enable a paid model to confirm simultaneous free mode NEVER invokes it.
+    AiModel::query()->where('is_paid', true)->update(['is_enabled' => true]);
+
+    AiSetting::query()->create([
+        'is_enabled' => true,
+        'daily_user_limit' => 1,
+        'requests_per_minute' => 1,
+        'unlimited_mode' => true,
+        'parallel_enabled' => true,
+        'max_parallel_models' => 6,
         'parallel_timeout_seconds' => 15,
     ]);
 
     Http::fake([
         '*generativelanguage.googleapis.com/*' => Http::response([
-            'candidates' => [['content' => ['parts' => [['text' => 'Root cause: missing $this-> pointer.']]]]],
-            'usageMetadata' => ['promptTokenCount' => 25, 'candidatesTokenCount' => 35],
+            'candidates' => [['content' => ['parts' => [['text' => 'Gemini free insight.']]]]],
+            'usageMetadata' => ['promptTokenCount' => 10, 'candidatesTokenCount' => 12],
         ], 200),
         '*openrouter.ai/*' => Http::response([
-            'choices' => [['message' => ['content' => 'Solution review: use strict int typing.']]],
-            'usage' => ['prompt_tokens' => 30, 'completion_tokens' => 40],
+            'choices' => [['message' => ['content' => 'OpenRouter free insight.']]],
+            'usage' => ['prompt_tokens' => 10, 'completion_tokens' => 12],
         ], 200),
         '*api.groq.com/*' => Http::response([
-            'choices' => [['message' => ['content' => 'Edge case: guard against negative XP.']]],
-            'usage' => ['prompt_tokens' => 28, 'completion_tokens' => 32],
+            'choices' => [['message' => ['content' => 'Groq free insight.']]],
+            'usage' => ['prompt_tokens' => 10, 'completion_tokens' => 12],
+        ], 200),
+        '*api.cerebras.ai/*' => Http::response([
+            'choices' => [['message' => ['content' => 'Cerebras free insight.']]],
+            'usage' => ['prompt_tokens' => 10, 'completion_tokens' => 12],
         ], 200),
     ]);
 
     $user = User::factory()->create();
     $conversation = AiConversation::query()->create([
         'user_id' => $user->id,
-        'title' => 'Parallel Debug Session',
+        'title' => '4 Free AIs Session',
         'hint_level' => 0,
     ]);
 
     $result = app(GeminiService::class)->sendMessage(
         user: $user,
         conversation: $conversation,
-        userMessage: 'Debug this complex concurrency error in my PHP class.',
-        submittedCode: '<?php class A { public function add($x) { $xp += $x; } }',
-        isDebugging: true,
-        requestNextHint: false,
-        category: AiRequestCategory::ComplexDebugging,
+        userMessage: 'Hello! What is a variable?',
         useParallel: true,
     );
 
     expect($result['ok'])->toBeTrue();
-    expect($result['message']?->content)->toContain('3 models analyzed concurrently');
-    expect($result['message']?->content)->toContain('Root cause: missing $this-> pointer.');
-    expect($result['message']?->content)->toContain('Solution review: use strict int typing.');
-    expect($result['message']?->content)->toContain('Edge case: guard against negative XP.');
+    expect($result['message']?->content)
+        ->toContain('4 models analyzed concurrently')
+        ->toContain('Google Gemini')
+        ->toContain('OpenRouter')
+        ->toContain('Groq')
+        ->toContain('Cerebras');
 
     $parallelLogs = AiUsageLog::query()->where('is_parallel', true)->get();
-    expect($parallelLogs)->toHaveCount(3);
-    expect($parallelLogs->pluck('provider')->sort()->values()->all())->toBe(['gemini', 'groq', 'openrouter']);
-    expect($parallelLogs->every(fn (AiUsageLog $log): bool => $log->status === 'success'))->toBeTrue();
+    expect($parallelLogs)->toHaveCount(4);
+    expect($parallelLogs->pluck('provider')->sort()->values()->all())
+        ->toBe(['cerebras', 'gemini', 'groq', 'openrouter']);
+    expect($parallelLogs->pluck('model'))->not->toContain('gemini-2.5-pro');
 });
 
 test('parallel execution handles partial timeout failure gracefully and logs both success and failure', function () {
@@ -86,8 +133,9 @@ test('parallel execution handles partial timeout failure gracefully and logs bot
         'is_enabled' => true,
         'daily_user_limit' => 20,
         'requests_per_minute' => 10,
+        'unlimited_mode' => true,
         'parallel_enabled' => true,
-        'max_parallel_models' => 3,
+        'max_parallel_models' => 6,
         'parallel_timeout_seconds' => 10,
     ]);
 
@@ -129,43 +177,4 @@ test('parallel execution handles partial timeout failure gracefully and logs bot
     expect(AiUsageLog::query()->where('is_parallel', true)->count())->toBe(3);
     expect(AiUsageLog::query()->where('is_parallel', true)->where('status', 'success')->count())->toBe(2);
     expect(AiUsageLog::query()->where('is_parallel', true)->where('status', 'network_error')->count())->toBe(1);
-});
-
-test('parallel execution stays disabled for simple chat requests even when admin enables parallel mode', function () {
-    config()->set('services.gemini.api_key', 'test-gemini-key');
-    config()->set('ai.providers.groq.api_key', 'test-groq-key');
-
-    AiSetting::query()->create([
-        'is_enabled' => true,
-        'daily_user_limit' => 20,
-        'requests_per_minute' => 10,
-        'parallel_enabled' => true,
-        'max_parallel_models' => 2,
-        'parallel_timeout_seconds' => 15,
-    ]);
-
-    Http::fake([
-        '*generativelanguage.googleapis.com/*' => Http::response([
-            'candidates' => [['content' => ['parts' => [['text' => 'Hi! Ready to help.']]]]],
-            'usageMetadata' => ['promptTokenCount' => 10, 'candidatesTokenCount' => 8],
-        ], 200),
-    ]);
-
-    $user = User::factory()->create();
-    $conversation = AiConversation::query()->create([
-        'user_id' => $user->id,
-        'title' => 'Simple Chat',
-        'hint_level' => 0,
-    ]);
-
-    $result = app(GeminiService::class)->sendMessage(
-        user: $user,
-        conversation: $conversation,
-        userMessage: 'Hello!',
-        useParallel: true,
-    );
-
-    expect($result['ok'])->toBeTrue();
-    Http::assertSentCount(1);
-    expect(AiUsageLog::query()->where('is_parallel', true)->count())->toBe(0);
 });

@@ -133,6 +133,68 @@ class ModelRouterService
         ];
     }
 
+    /**
+     * Resolve one configured, enabled FREE model per provider so all free AIs can run simultaneously.
+     * Paid models are strictly excluded.
+     *
+     * @return list<array{provider: AiProvider, model_id: string, is_paid: bool, is_fallback: bool}>
+     */
+    public function resolveSimultaneousFreeCandidates(AiRequestCategory $category): array
+    {
+        $planCandidates = $this->resolvePlan($category)['candidates'];
+        $selected = [];
+        $seenProviders = [];
+
+        foreach ($planCandidates as $candidate) {
+            if ($candidate['is_paid']) {
+                continue;
+            }
+
+            $providerKey = $candidate['provider']->value;
+            if (isset($seenProviders[$providerKey])) {
+                continue;
+            }
+
+            $seenProviders[$providerKey] = true;
+            $selected[] = [
+                'provider' => $candidate['provider'],
+                'model_id' => $candidate['model_id'],
+                'is_paid' => false,
+                'is_fallback' => false,
+            ];
+        }
+
+        $freeModels = $this->registry->enabledModels(allowPaid: false);
+
+        foreach ($this->registry->configuredProviders() as $provider) {
+            if (isset($seenProviders[$provider->value])) {
+                continue;
+            }
+
+            $registered = $freeModels->first(
+                static fn (AiModel $model): bool => $model->provider === $provider
+            );
+
+            $modelId = $registered !== null
+                ? $this->applyGeminiEnvOverride($registered)
+                : (string) config("ai.providers.{$provider->value}.default_model", 'gemini-3.5-flash-lite');
+
+            if ($provider === AiProvider::Gemini && filled(config('services.gemini.model'))) {
+                $modelId = (string) config('services.gemini.model');
+            }
+
+            $seenProviders[$provider->value] = true;
+            $selected[] = [
+                'provider' => $provider,
+                'model_id' => $modelId,
+                'is_paid' => false,
+                'is_fallback' => false,
+            ];
+        }
+
+        return $selected;
+    }
+
     private function applyGeminiEnvOverride(AiModel $model): string
     {
         if (

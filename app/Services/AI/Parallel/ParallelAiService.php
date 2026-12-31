@@ -70,7 +70,7 @@ class ParallelAiService
 
         $jobs = [];
         foreach ($selected as $idx => $candidate) {
-            $role = $roles[$idx] ?? ParallelAnalysisRole::EdgeCases;
+            $role = $roles[$idx % count($roles)];
             $roleInstruction = $systemInstruction."\n\nPARALLEL SPECIALIST ROLE ({$role->label()}):\n{$role->instruction()}";
             $spec = $this->requestFactory->build(
                 provider: $candidate['provider'],

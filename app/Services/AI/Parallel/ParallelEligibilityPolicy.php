@@ -28,12 +28,10 @@ class ParallelEligibilityPolicy
         }
 
         /** @var list<string> $eligibleCategories */
-        $eligibleCategories = config('ai.parallel.eligible_categories', [
-            AiRequestCategory::ComplexDebugging->value,
-            AiRequestCategory::CodeReview->value,
-            AiRequestCategory::DocumentAnalysis->value,
-            AiRequestCategory::AnswerEvaluation->value,
-        ]);
+        $eligibleCategories = config('ai.parallel.eligible_categories', array_map(
+            static fn (AiRequestCategory $cat): string => $cat->value,
+            AiRequestCategory::cases(),
+        ));
 
         return in_array($category->value, $eligibleCategories, true);
     }
@@ -41,7 +39,7 @@ class ParallelEligibilityPolicy
     public function resolveMaxModels(?AiSetting $settings = null): int
     {
         $settings ??= AiSetting::current();
-        $hardCap = max(2, min(3, (int) config('ai.parallel.hard_max_models', 3)));
+        $hardCap = max(2, min(6, (int) config('ai.parallel.hard_max_models', 6)));
 
         return max(2, min($hardCap, (int) $settings->max_parallel_models));
     }

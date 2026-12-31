@@ -39,8 +39,7 @@ class AiOrchestratorService
         array $options = [],
         bool $requestedByCaller = true,
     ): array {
-        $plan = $this->router->resolvePlan($category);
-        $candidates = $plan['candidates'];
+        $candidates = $this->router->resolveSimultaneousFreeCandidates($category);
 
         if (! $this->parallelPolicy->shouldUseParallel($category, $requestedByCaller, count($candidates))) {
             $single = $this->complete($category, $systemInstruction, $messages, $options);
