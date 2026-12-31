@@ -203,11 +203,17 @@
                     @enderror
                 </div>
 
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                     <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-ink-secondary">
                         <input type="checkbox" wire:model.live="debugMode" class="h-4 w-4 rounded border-border-strong accent-teal-600" />
                         <span>Attach code for structured debugging</span>
                     </label>
+                    @if ($parallelEnabled)
+                        <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-ink-secondary">
+                            <input type="checkbox" wire:model.live="useParallelMode" class="h-4 w-4 rounded border-border-strong accent-teal-600" />
+                            <span>Deep Multi-Model Analysis (complex tasks)</span>
+                        </label>
+                    @endif
                 </div>
 
                 @if ($debugMode)
