@@ -7,6 +7,7 @@ namespace App\Livewire;
 use App\Enums\AiRequestCategory;
 use App\Jobs\GeneratePracticeExerciseJob;
 use App\Models\AiConversation;
+use App\Models\AiSetting;
 use App\Models\Lesson;
 use App\Services\AI\AiQuotaService;
 use App\Services\AI\GeminiService;
@@ -26,6 +27,8 @@ class AiTutorChat extends Component
     public string $submittedCode = '';
 
     public bool $debugMode = false;
+
+    public bool $useParallelMode = false;
 
     public ?string $errorBanner = null;
 
@@ -154,6 +157,7 @@ class AiTutorChat extends Component
             isDebugging: $isDebugging,
             requestNextHint: $requestNextHint,
             category: $category !== null ? AiRequestCategory::tryFrom($category) : null,
+            useParallel: $this->useParallelMode,
         );
 
         if (! $result['ok']) {
@@ -233,6 +237,7 @@ class AiTutorChat extends Component
             'availableLessons' => $availableLessons,
             'quota' => $quotaService->check($user),
             'modelName' => config('services.gemini.model', 'gemini-2.5-flash'),
+            'parallelEnabled' => AiSetting::current()->parallel_enabled,
         ]);
     }
 }
