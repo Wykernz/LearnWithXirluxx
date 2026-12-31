@@ -89,7 +89,19 @@
                         <span>Review Mode (Progress Saved)</span>
                     </x-badge>
                 @endif
+                @if ($progress->mastery_band)
+                    <x-badge :variant="$progress->mastery_band->badgeVariant()">
+                        <span>{{ $progress->mastery_band->label() }} &bull; {{ $progress->mastery_score }}%</span>
+                    </x-badge>
+                @endif
             </div>
+
+            @if ($progress->isBlockedByMastery() && ! empty($progress->weak_concepts))
+                <x-alert variant="warning">
+                    <strong>Focus Areas to Re-Study:</strong> {{ implode(', ', $progress->weak_concepts) }}.
+                    {{ $progress->mastery_band->guidance() }}
+                </x-alert>
+            @endif
 
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{{ $lesson->title }}</h1>
