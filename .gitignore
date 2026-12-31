@@ -21,3 +21,11 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+/apps/web-next/node_modules
+/apps/web-next/.next
+/apps/web-next/.env.local
+/services/realtime-express/node_modules
+/services/realtime-express/dist
+/services/realtime-express/.env
+/services/grading-dotnet/**/bin
+/services/grading-dotnet/**/obj
