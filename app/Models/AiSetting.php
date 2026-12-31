@@ -16,6 +16,10 @@ class AiSetting extends Model
         'is_enabled',
         'daily_user_limit',
         'requests_per_minute',
+        'parallel_enabled',
+        'max_parallel_models',
+        'parallel_timeout_seconds',
+        'allow_paid_fallback',
         'updated_by',
     ];
 
@@ -28,6 +32,10 @@ class AiSetting extends Model
             'is_enabled' => 'boolean',
             'daily_user_limit' => 'integer',
             'requests_per_minute' => 'integer',
+            'parallel_enabled' => 'boolean',
+            'max_parallel_models' => 'integer',
+            'parallel_timeout_seconds' => 'integer',
+            'allow_paid_fallback' => 'boolean',
         ];
     }
 
@@ -37,6 +45,10 @@ class AiSetting extends Model
             'is_enabled' => (bool) config('services.gemini.enabled', true),
             'daily_user_limit' => (int) config('services.gemini.daily_user_limit', 15),
             'requests_per_minute' => 5,
+            'parallel_enabled' => (bool) config('ai.parallel.enabled', false),
+            'max_parallel_models' => (int) config('ai.parallel.max_models', 2),
+            'parallel_timeout_seconds' => (int) config('ai.parallel.timeout_seconds', 20),
+            'allow_paid_fallback' => (bool) config('ai.allow_paid_models', false),
         ]);
     }
 
