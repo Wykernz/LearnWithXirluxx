@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\LessonController as AdminLessonController;
 use App\Http\Controllers\Admin\ProjectSubmissionController as AdminProjectSubmissionController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AiTutorController;
+use App\Http\Controllers\Api\TopicPromptController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -60,6 +61,7 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get('/lessons', [LessonController::class, 'index'])->name('lessons.index');
     Route::get('/lessons/{lesson}', [LessonController::class, 'show'])->name('lessons.show');
+    Route::get('/lessons/{lesson}/prompt', [TopicPromptController::class, 'show'])->name('lessons.prompt');
     Route::post('/lessons/{lesson}/complete', [LessonController::class, 'complete'])->name('lessons.complete');
     Route::post('/lessons/{lesson}/review', [LessonController::class, 'review'])->name('lessons.review');
 
