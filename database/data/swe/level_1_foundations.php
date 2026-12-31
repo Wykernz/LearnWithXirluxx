@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'stage_number' => 1,
+    'slug' => 'swe-level-1-foundations',
+    'title' => 'LEVEL 1: Foundations',
+    'description' => 'Build rock-solid programming fundamentals from first principles before tackling computer science and systems.',
+    'modules' => [
+        [
+            'number' => 1,
+            'slug' => 'swe-m1-programming-fundamentals',
+            'title' => 'Module 1: Programming Fundamentals',
+            'description' => 'Core building blocks shared by every programming language: data, logic, iteration, reuse, error handling, and debugging.',
+            'topics' => [
+                [
+                    'title' => 'Variables and Data Types',
+                    'core' => 'Variables are named memory containers; data types define valid values, memory usage, and allowed operations.',
+                    'system' => 'User profiles, shopping cart totals, inventory counts, auth tokens, and API payloads',
+                    'tradeoffs' => 'Strict static types catch bugs early and clarify contracts; dynamic types reduce ceremony for tiny scripts.',
+                    'code' => "<?php\n\n\$username = 'alex';\n\$stockCount = 12;\n\$priceCents = 1999;\n\$isVerified = true;",
+                    'lang' => 'php',
+                ],
+                [
+                    'title' => 'Operators and Expressions',
+                    'core' => 'Operators combine values and variables into expressions that evaluate to a single result (arithmetic, comparison, logical, assignment).',
+                    'system' => 'Pricing discounts, permission checks, search filters, and rate-limit thresholds',
+                    'tradeoffs' => 'Compact chained expressions are brief, but named intermediate variables prevent subtle precedence bugs.',
+                    'code' => "const subtotal = 5000;\nconst hasCoupon = true;\nconst total = hasCoupon && subtotal >= 3000 ? subtotal - 500 : subtotal;",
+                    'lang' => 'javascript',
+                ],
+                [
+                    'title' => 'Conditional Statements',
+                    'core' => 'Control flow (if, else, switch) executes different branches based on boolean conditions.',
+                    'system' => 'Role-based access control, checkout validation, booking conflict checks, and HTTP status handling',
+                    'tradeoffs' => 'Deeply nested if/else trees hurt readability; early returns and match/switch tables keep branching flat.',
+                    'code' => "<?php\n\nfunction discountRate(string \$tier): float\n{\n    return match (\$tier) {\n        'gold' => 0.15,\n        'silver' => 0.10,\n        default => 0.0,\n    };\n}",
+                    'lang' => 'php',
+                ],
+                [
+                    'title' => 'Loops and Iteration',
+                    'core' => 'Loops (for, while) automate repetitive work over ranges or collections with clear termination conditions.',
+                    'system' => 'Batch email jobs, invoice line-item totals, pagination sweeps, and log processing',
+                    'tradeoffs' => 'Imperative loops offer explicit control; declarative map/filter helpers reduce off-by-one errors.',
+                    'code' => "const items = [{ price: 1200 }, { price: 800 }];\nlet total = 0;\nfor (const item of items) {\n  total += item.price;\n}",
+                    'lang' => 'javascript',
+                ],
+                [
+                    'title' => 'Functions and Methods',
+                    'core' => 'Reusable logic blocks taking parameters, performing one focused task, and returning output to avoid repetition.',
+                    'system' => 'Tax calculators, password validators, API response formatters, and React UI components',
+                    'tradeoffs' => 'Tiny single-use wrappers add indirection; well-named single-purpose functions maximize reuse and testability.',
+                    'code' => "<?php\n\nfunction calculateTotalCents(int \$priceCents, int \$quantity): int\n{\n    return max(0, \$priceCents) * max(0, \$quantity);\n}",
+                    'lang' => 'php',
+                ],
+                [
+                    'title' => 'Arrays and Objects',
+                    'core' => 'Arrays store ordered lists by index; objects/associative arrays group key-value pairs representing real entities.',
+                    'system' => 'Order line items, JSON API responses, config dictionaries, and React component state',
+                    'tradeoffs' => 'Arrays excel at ordered traversal; maps/objects excel at semantic field lookup.',
+                    'code' => "const order = { id: 101, items: ['book', 'pen'], paid: true };\nconsole.log(order.items[0]);",
+                    'lang' => 'javascript',
+                ],
+                [
+                    'title' => 'Recursion',
+                    'core' => 'A function solving a problem by calling itself on smaller subproblems until hitting a base case.',
+                    'system' => 'Nested category trees, comment threads, file-system walkers, and JSON traversal',
+                    'tradeoffs' => 'Elegant for tree structures, but risks stack overflow on very deep inputs without iteration.',
+                    'code' => "<?php\n\nfunction factorial(int \$n): int\n{\n    return \$n <= 1 ? 1 : \$n * factorial(\$n - 1);\n}",
+                    'lang' => 'php',
+                ],
+                [
+                    'title' => 'Error Handling',
+                    'core' => 'Gracefully catching runtime failures (try/catch, error returns) so programs recover or fail safely.',
+                    'system' => 'Payment gateway timeouts, database deadlocks, external API calls, and file uploads',
+                    'tradeoffs' => 'Catching too broadly swallows real bugs; catching specific exceptions keeps recovery predictable.',
+                    'code' => "<?php\n\ntry {\n    \$data = json_decode(\$payload, true, 512, JSON_THROW_ON_ERROR);\n} catch (JsonException \$e) {\n    return response()->json(['error' => 'Invalid JSON payload.'], 422);\n}",
+                    'lang' => 'php',
+                ],
+                [
+                    'title' => 'Debugging',
+                    'core' => 'Systematically isolating root causes using breakpoints, stack traces, step-through execution, and hypothesis testing.',
+                    'system' => 'Production incident triage, checkout regressions, flaky tests, and API mismatch errors',
+                    'tradeoffs' => 'Random print-statement guessing wastes time; reproducible minimal cases isolate bugs rapidly.',
+                    'code' => "// Narrow the bug with explicit state assertions before fixing:\nconsole.debug({ userId, cartLength: cart.length, status: response.status });",
+                    'lang' => 'javascript',
+                ],
+                [
+                    'title' => 'Modular Programming',
+                    'core' => 'Splitting code into small, independent files/modules with clear boundaries for readability and safe changes.',
+                    'system' => 'Laravel service classes, React feature folders, shared validation modules, and CLI commands',
+                    'tradeoffs' => 'Too few modules create god-files; too many tiny files obscure control flow.',
+                    'code' => "<?php\n\nfinal class TaxCalculator\n{\n    public function apply(int \$cents, float \$rate): int\n    {\n        return (int) round(\$cents * (1 + \$rate));\n    }\n}",
+                    'lang' => 'php',
+                ],
+            ],
+        ],
+    ],
+];
