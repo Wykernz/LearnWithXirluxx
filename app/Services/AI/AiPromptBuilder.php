@@ -7,9 +7,14 @@ namespace App\Services\AI;
 use App\Models\AiConversation;
 use App\Models\ExerciseAttempt;
 use App\Models\User;
+use App\Services\AI\Professor\ProfessorPromptService;
 
 class AiPromptBuilder
 {
+    public function __construct(
+        private readonly ProfessorPromptService $professorPrompt,
+    ) {}
+
     /**
      * Build a provider-agnostic, PII-free prompt structure for any Multi-LLM provider.
      *
@@ -33,7 +38,9 @@ class AiPromptBuilder
         ]);
 
         $contextLines = $this->buildContextLines($user, $conversation, $nextHintTier);
-        $systemInstruction = $this->buildSystemInstruction($isDebugging, $nextHintTier, $contextLines);
+        $systemInstruction = $this->professorPrompt->shouldUseProfessorMode($conversation->lesson)
+            ? $this->buildProfessorSystemInstruction($user, $conversation, $isDebugging, $nextHintTier, $userMessage)
+            : $this->buildSystemInstruction($isDebugging, $nextHintTier, $contextLines);
 
         $history = $conversation->messages()
             ->whereIn('role', ['user', 'assistant'])
@@ -92,7 +99,9 @@ class AiPromptBuilder
         ]);
 
         $contextLines = $this->buildContextLines($user, $conversation, $nextHintTier);
-        $systemInstruction = $this->buildSystemInstruction($isDebugging, $nextHintTier, $contextLines);
+        $systemInstruction = $this->professorPrompt->shouldUseProfessorMode($conversation->lesson)
+            ? $this->buildProfessorSystemInstruction($user, $conversation, $isDebugging, $nextHintTier, $userMessage)
+            : $this->buildSystemInstruction($isDebugging, $nextHintTier, $contextLines);
 
         // Include recent conversation turns for continuity (capped to protect token budget).
         $history = $conversation->messages()
@@ -204,5 +213,27 @@ class AiPromptBuilder
         }
 
         return $base;
+    }
+
+    private function buildProfessorSystemInstruction(
+        User $user,
+        AiConversation $conversation,
+        bool $isDebugging,
+        int $hintTier,
+        string $userMessage,
+    ): string {
+        $prompt = $this->professorPrompt->buildSystemPrompt($user, $conversation->lesson, $hintTier, $userMessage);
+
+        if ($conversation->exercise) {
+            $prompt .= "\n\n### ACTIVE EXERCISE\n"
+                ."{$conversation->exercise->title} — {$conversation->exercise->problem_description}";
+        }
+
+        if ($isDebugging) {
+            $prompt .= "\n\nRespond ONLY with a valid JSON object containing these exact keys (use empty string \"\" for corrected_code and line_by_line_explanation when on Hint Tier 1 or 2):\n"
+                .'{"problem_identified":"...","error_explanation":"...","why_it_happens":"...","hint":"...","suggested_correction":"...","corrected_code":"...","line_by_line_explanation":"...","how_to_avoid":"..."}';
+        }
+
+        return $prompt;
     }
 }
