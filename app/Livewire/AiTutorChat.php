@@ -11,6 +11,7 @@ use App\Models\AiSetting;
 use App\Models\Lesson;
 use App\Services\AI\AiQuotaService;
 use App\Services\AI\GeminiService;
+use App\Services\AI\Professor\ProfessorPromptService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -206,7 +207,7 @@ class AiTutorChat extends Component
         return $conversation;
     }
 
-    public function render(AiQuotaService $quotaService): View
+    public function render(AiQuotaService $quotaService, ProfessorPromptService $professorPrompt): View
     {
         $user = Auth::user();
 
@@ -222,9 +223,13 @@ class AiTutorChat extends Component
             ? AiConversation::query()
                 ->where('id', $this->activeConversationId)
                 ->where('user_id', $user->id)
-                ->with(['lesson', 'messages'])
+                ->with(['lesson.module.roadmapStage.learningPath', 'messages'])
                 ->first()
             : null;
+
+        $selectedLesson = $this->selectedLessonId
+            ? Lesson::query()->with('module.roadmapStage.learningPath')->find($this->selectedLessonId)
+            : $activeConversation?->lesson;
 
         $availableLessons = Lesson::query()
             ->where('is_published', true)
@@ -238,6 +243,7 @@ class AiTutorChat extends Component
             'quota' => $quotaService->check($user),
             'modelName' => config('services.gemini.model', 'gemini-2.5-flash'),
             'parallelEnabled' => AiSetting::current()->parallel_enabled,
+            'isProfessorMode' => $professorPrompt->shouldUseProfessorMode($selectedLesson),
         ]);
     }
 }
