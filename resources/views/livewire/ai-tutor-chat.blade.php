@@ -36,6 +36,11 @@
                     <span class="font-mono font-semibold text-ink">{{ $quota['remaining_today'] }}/{{ $quota['daily_limit'] }} left</span>
                 </div>
                 <p class="text-[11px] text-ink-muted">Model: <code>{{ $modelName }}</code></p>
+                @if (! empty($isProfessorMode))
+                    <div class="pt-1">
+                        <x-badge variant="lilac">Elite SWE Professor Mode</x-badge>
+                    </div>
+                @endif
             </div>
         </x-card>
 
