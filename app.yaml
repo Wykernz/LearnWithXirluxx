@@ -1,0 +1,20 @@
+kind: wasmer.io/App.v0
+owner: wykernz
+name: xirluxxkodo-api
+package: "."
+
+# Non-secret production defaults ONLY.
+# Set all secrets (APP_KEY, APP_URL, DB_*, GEMINI_API_KEY, CODEQUEST_JWT_SECRET, etc.)
+# using `wasmer app secrets create <KEY> <VALUE>` or the Wasmer Edge dashboard.
+env:
+  APP_NAME: "Xirluxxkodo"
+  APP_ENV: "production"
+  APP_DEBUG: "false"
+  LOG_CHANNEL: "stderr"
+  LOG_LEVEL: "warning"
+  DB_CONNECTION: "pgsql"
+  DB_SSLMODE: "require"
+  SESSION_DRIVER: "database"
+  CACHE_STORE: "database"
+  QUEUE_CONNECTION: "sync"
+  AI_ALLOW_PAID_MODELS: "false"

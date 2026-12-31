@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
     return response;
   } catch {
     return NextResponse.json(
-      { title: 'Core API Unreachable', status: 503, detail: 'Start Laravel on :8000 before signing in.' },
+      { title: 'Core API Unreachable', status: 503, detail: 'Core Laravel API is unreachable. Verify LARAVEL_API_URL or start the Laravel backend.' },
       { status: 503 },
     );
   }

@@ -29,3 +29,5 @@ yarn-error.log
 /services/realtime-express/.env
 /services/grading-dotnet/**/bin
 /services/grading-dotnet/**/obj
+/.vercel
+/apps/web-next/.vercel

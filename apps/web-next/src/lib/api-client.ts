@@ -71,7 +71,7 @@ export async function serverApiFetch<T>(
       ok: false,
       status: 503,
       data: null,
-      error: 'Core Laravel API is unreachable. Start php artisan serve on :8000.',
+      error: 'Core Laravel API is unreachable. Verify LARAVEL_API_URL or start the Laravel backend.',
       correlationId,
     };
   }
