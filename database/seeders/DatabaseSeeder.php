@@ -31,6 +31,7 @@ class DatabaseSeeder extends Seeder
             GamificationSeeder::class,
             ProjectAndJobReadinessSeeder::class,
             NextJsProjectsSeeder::class,
+            SweFundamentalsRoadmapSeeder::class,
             AiModelRegistrySeeder::class,
         ]);
 
