@@ -51,11 +51,15 @@
                 </ol>
             </nav>
 
-            <div class="border-t border-border pt-5">
+            <div class="border-t border-border pt-5 space-y-2.5">
                 <x-button variant="secondary" size="sm" :href="route('ai.index', ['lesson' => $lesson->slug])" class="w-full">
                     <x-lucide-sparkles class="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                     <span>Ask AI Tutor About Lesson</span>
                 </x-button>
+
+                @if (! empty($copyableTopicPrompt))
+                    <x-copy-topic-prompt :prompt="$copyableTopicPrompt" :topic-title="$lesson->title" />
+                @endif
             </div>
 
             <div class="border-t border-border pt-5">
