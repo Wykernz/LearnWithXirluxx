@@ -43,6 +43,7 @@ class GeminiService
         bool $isDebugging = false,
         bool $requestNextHint = false,
         ?AiRequestCategory $category = null,
+        bool $useParallel = false,
     ): array {
         $resolvedCategory = $category ?? $this->categoryDetector->detect(
             $userMessage,
@@ -87,8 +88,8 @@ class GeminiService
             'hint_tier' => $nextHintTier,
         ]);
 
-        // Safe shared caching strictly for generic, non-personalized single-turn prompts.
-        $cacheKey = $this->resolveSafeCacheKey(
+        // Safe shared caching strictly for generic, non-personalized single-turn prompts (never when parallel mode requested).
+        $cacheKey = $useParallel ? null : $this->resolveSafeCacheKey(
             user: $user,
             conversation: $conversation,
             category: $resolvedCategory,
@@ -148,18 +149,49 @@ class GeminiService
 
         $this->quotaService->hitRateLimit($user);
 
-        $result = $this->orchestrator->complete(
-            category: $resolvedCategory,
-            systemInstruction: $normalizedPrompt['system_instruction'],
-            messages: $normalizedPrompt['messages'],
-            options: $normalizedPrompt['options'],
-        );
+        $result = $useParallel
+            ? $this->orchestrator->completeParallel(
+                category: $resolvedCategory,
+                systemInstruction: $normalizedPrompt['system_instruction'],
+                messages: $normalizedPrompt['messages'],
+                options: array_merge($normalizedPrompt['options'], ['expect_json' => false]),
+                requestedByCaller: true,
+            )
+            : $this->orchestrator->complete(
+                category: $resolvedCategory,
+                systemInstruction: $normalizedPrompt['system_instruction'],
+                messages: $normalizedPrompt['messages'],
+                options: $normalizedPrompt['options'],
+            );
 
-        // Log intermediate failed attempts prior to the final attempt.
+        $isParallelRun = (bool) ($result['is_parallel'] ?? false);
+
+        // Log every parallel model invocation individually, or intermediate failed attempts in single-model mode.
         $attempts = $result['attempts'];
         $finalAttemptIndex = count($attempts) - 1;
 
         foreach ($attempts as $idx => $attempt) {
+            if ($isParallelRun) {
+                $this->usageLogger->record(
+                    user: $user,
+                    conversation: $conversation,
+                    provider: $attempt['provider'],
+                    model: $attempt['model'],
+                    category: $resolvedCategory,
+                    promptTokens: $attempt['prompt_tokens'],
+                    completionTokens: $attempt['completion_tokens'],
+                    latencyMs: $attempt['latency_ms'],
+                    status: $attempt['ok'] ? 'success' : $this->mapErrorCodeToLogStatus($attempt['error_code']),
+                    errorCode: $attempt['error_code'],
+                    quotaRemaining: $attempt['quota_remaining'],
+                    wasCached: false,
+                    wasFallback: false,
+                    isParallel: true,
+                );
+
+                continue;
+            }
+
             if ($idx === $finalAttemptIndex && $result['ok']) {
                 continue;
             }
@@ -196,26 +228,28 @@ class GeminiService
 
         $parsed = $this->responseParser->parseText(
             $result['content'],
-            $isDebugging,
+            $isDebugging && ! $isParallelRun,
             $result['prompt_tokens'],
             $result['completion_tokens'],
         );
 
         if (! $parsed['ok']) {
-            $this->usageLogger->record(
-                user: $user,
-                conversation: $conversation,
-                provider: $activeProvider,
-                model: $activeModel,
-                category: $resolvedCategory,
-                promptTokens: $parsed['prompt_tokens'],
-                completionTokens: $parsed['completion_tokens'],
-                latencyMs: $result['latency_ms'],
-                status: 'invalid_response',
-                errorCode: $parsed['error_code'],
-                quotaRemaining: $result['quota_remaining'],
-                wasFallback: $result['was_fallback'],
-            );
+            if (! $isParallelRun) {
+                $this->usageLogger->record(
+                    user: $user,
+                    conversation: $conversation,
+                    provider: $activeProvider,
+                    model: $activeModel,
+                    category: $resolvedCategory,
+                    promptTokens: $parsed['prompt_tokens'],
+                    completionTokens: $parsed['completion_tokens'],
+                    latencyMs: $result['latency_ms'],
+                    status: 'invalid_response',
+                    errorCode: $parsed['error_code'],
+                    quotaRemaining: $result['quota_remaining'],
+                    wasFallback: $result['was_fallback'],
+                );
+            }
 
             return [
                 'ok' => false,
@@ -238,25 +272,27 @@ class GeminiService
             'last_message_at' => now(),
         ])->save();
 
-        if ($cacheKey !== null && $parsed['structured_payload'] === null) {
+        if ($cacheKey !== null && $parsed['structured_payload'] === null && ! $isParallelRun) {
             $this->responseCache->put($cacheKey, $activeProvider, $activeModel, $parsed['content']);
         }
 
-        $this->usageLogger->record(
-            user: $user,
-            conversation: $conversation,
-            provider: $activeProvider,
-            model: $activeModel,
-            category: $resolvedCategory,
-            promptTokens: $parsed['prompt_tokens'],
-            completionTokens: $parsed['completion_tokens'],
-            latencyMs: $result['latency_ms'],
-            status: 'success',
-            errorCode: $parsed['error_code'],
-            quotaRemaining: $result['quota_remaining'],
-            wasCached: false,
-            wasFallback: $result['was_fallback'],
-        );
+        if (! $isParallelRun) {
+            $this->usageLogger->record(
+                user: $user,
+                conversation: $conversation,
+                provider: $activeProvider,
+                model: $activeModel,
+                category: $resolvedCategory,
+                promptTokens: $parsed['prompt_tokens'],
+                completionTokens: $parsed['completion_tokens'],
+                latencyMs: $result['latency_ms'],
+                status: 'success',
+                errorCode: $parsed['error_code'],
+                quotaRemaining: $result['quota_remaining'],
+                wasCached: false,
+                wasFallback: $result['was_fallback'],
+            );
+        }
 
         return [
             'ok' => true,
