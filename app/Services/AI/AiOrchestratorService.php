@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Services\AI;
 
 use App\Enums\AiRequestCategory;
+use App\Services\AI\Parallel\ParallelAiService;
+use App\Services\AI\Parallel\ParallelEligibilityPolicy;
 use App\Services\AI\Routing\RetryPolicy;
 use Illuminate\Support\Facades\Log;
 
@@ -14,7 +16,47 @@ class AiOrchestratorService
         private readonly ModelRouterService $router,
         private readonly ModelRegistryService $registry,
         private readonly RetryPolicy $retryPolicy,
+        private readonly ParallelEligibilityPolicy $parallelPolicy,
+        private readonly ParallelAiService $parallelService,
     ) {}
+
+    /**
+     * Execute concurrent multi-model analysis when eligible; otherwise fall back cleanly to standard routed execution.
+     *
+     * @param  list<array{role: string, content: string}>  $messages
+     * @param  array{
+     *     temperature?: float,
+     *     max_output_tokens?: int,
+     *     expect_json?: bool,
+     *     timeout?: int
+     * }  $options
+     * @return array<string, mixed>
+     */
+    public function completeParallel(
+        AiRequestCategory $category,
+        string $systemInstruction,
+        array $messages,
+        array $options = [],
+        bool $requestedByCaller = true,
+    ): array {
+        $plan = $this->router->resolvePlan($category);
+        $candidates = $plan['candidates'];
+
+        if (! $this->parallelPolicy->shouldUseParallel($category, $requestedByCaller, count($candidates))) {
+            $single = $this->complete($category, $systemInstruction, $messages, $options);
+            $single['is_parallel'] = false;
+
+            return $single;
+        }
+
+        return $this->parallelService->execute(
+            category: $category,
+            candidates: $candidates,
+            systemInstruction: $systemInstruction,
+            messages: $messages,
+            options: $options,
+        );
+    }
 
     /**
      * Execute a routed AI completion with bounded retries and automatic provider fallback.
