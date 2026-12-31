@@ -50,6 +50,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Multi-Model Parallel Processing (Disabled by Default for Simple Requests)
+    |--------------------------------------------------------------------------
+    */
+    'parallel' => [
+        'enabled' => (bool) env('AI_PARALLEL_ENABLED', false),
+        'max_models' => (int) env('AI_PARALLEL_MAX_MODELS', 2),
+        'hard_max_models' => 3,
+        'timeout_seconds' => (int) env('AI_PARALLEL_TIMEOUT_SECONDS', 20),
+        'eligible_categories' => [
+            'complex_debugging',
+            'code_review',
+            'document_analysis',
+            'answer_evaluation',
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Multi-LLM Provider Configurations (Server-Side Only — Never Expose to JS)
     |--------------------------------------------------------------------------
     */
