@@ -41,7 +41,12 @@ class DashboardController extends Controller
             : 0;
 
         $pendingSubmissions = ProjectSubmission::query()->where('status', 'submitted')->count();
-        $aiCallsToday = AiUsageLog::query()->where('created_at', '>=', now()->startOfDay())->count();
+        $aiLogsToday = AiUsageLog::query()->where('created_at', '>=', now()->startOfDay())->get(['status', 'was_cached']);
+        $aiCallsToday = $aiLogsToday->count();
+        $aiFailuresToday = $aiLogsToday->where('status', '!=', 'success')->count();
+        $aiCacheHitRate = $aiCallsToday > 0
+            ? round(($aiLogsToday->where('was_cached', true)->count() / $aiCallsToday) * 100, 1)
+            : 0.0;
 
         $recentUsers = User::query()
             ->with('role')
@@ -60,6 +65,8 @@ class DashboardController extends Controller
                 'exercise_pass_rate' => $exercisePassRate,
                 'pending_submissions' => $pendingSubmissions,
                 'ai_calls_today' => $aiCallsToday,
+                'ai_failures_today' => $aiFailuresToday,
+                'ai_cache_hit_rate' => $aiCacheHitRate,
             ],
             'recentUsers' => $recentUsers,
         ]);
