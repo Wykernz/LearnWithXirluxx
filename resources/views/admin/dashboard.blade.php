@@ -31,7 +31,10 @@
         <x-card class="space-y-1">
             <p class="text-xs font-medium uppercase tracking-wider text-ink-muted">Reviews &amp; AI Today</p>
             <p class="text-3xl font-bold tabular-nums text-ink">{{ $metrics['pending_submissions'] }} pending</p>
-            <p class="text-xs text-ink-secondary">{{ $metrics['ai_calls_today'] }} AI requests logged today</p>
+            <p class="text-xs text-ink-secondary">
+                {{ $metrics['ai_calls_today'] }} AI calls ({{ $metrics['ai_failures_today'] }} fail &bull; {{ $metrics['ai_cache_hit_rate'] }}% cached)
+                <a href="{{ route('admin.ai-settings.index') }}" class="font-medium text-accent hover:underline">Configure</a>
+            </p>
         </x-card>
     </section>
 
