@@ -48,6 +48,21 @@ class LessonProgressService
     }
 
     /**
+     * Return true when the learner has a recorded mastery failure (<70%) that requires re-teaching before advancing.
+     */
+    public function requiresMasteryReteach(User $user, Lesson $lesson): bool
+    {
+        $progress = UserLessonProgress::query()
+            ->where('user_id', $user->id)
+            ->where('lesson_id', $lesson->id)
+            ->first();
+
+        return $progress !== null
+            && $progress->mastery_band !== null
+            && $progress->mastery_band->requiresReteach();
+    }
+
+    /**
      * Mark a lesson as completed idempotently inside a transaction and recalculate module/path progress.
      */
     public function markCompleted(User $user, Lesson $lesson): UserLessonProgress
