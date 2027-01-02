@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\LearningPath;
 use App\Models\Lesson;
 use App\Models\Module;
+use App\Models\User;
 use Database\Seeders\OfficialRepoTopicsSeeder;
 
 it('seeds official documentation topics across all 8 learning paths with zero empty modules and stays idempotent', function (): void {
@@ -49,14 +50,34 @@ it('seeds official documentation topics across all 8 learning paths with zero em
     ];
 
     foreach ($expectedRepoTopics as $slug) {
-        $lesson = Lesson::query()->where('slug', $slug)->withCount('contents')->first();
+        $lesson = Lesson::query()->where('slug', $slug)->with('contents')->first();
         expect($lesson)->not->toBeNull("Missing official topic: {$slug}")
-            ->and($lesson->contents_count)->toBe(4);
+            ->and($lesson->contents)->toHaveCount(12);
+
+        $step5 = $lesson->contents->firstWhere('step_number', 5);
+        $step6 = $lesson->contents->firstWhere('step_number', 6);
+        expect($step5?->line_explanations)->not->toBeEmpty()
+            ->and($step6?->expected_output)->not->toBeEmpty();
     }
+
+    // Standalone Docs & Resources pages are removed.
+    $this->get('/resources')->assertNotFound();
+    $this->getJson('/api/v1/resources')->assertNotFound();
 
     // Existing SWE Fundamentals path remains untouched at exactly 155 topics.
     $sweCount = Lesson::query()
         ->whereHas('module.roadmapStage.learningPath', fn ($q) => $q->where('slug', 'essential-swe-fundamentals'))
         ->count();
     expect($sweCount)->toBe(155);
+
+    // Learners see all 12 teaching steps on an official-repo lesson page.
+    $learner = User::factory()->create();
+    $csharpLesson = Lesson::query()->where('slug', 'aspnet-csharp-first-program')->firstOrFail();
+
+    $this->actingAs($learner)
+        ->get(route('lessons.show', $csharpLesson))
+        ->assertOk()
+        ->assertSee('1. Concept Explained Simply')
+        ->assertSee('5. Line-by-Line Breakdown')
+        ->assertSee('12. Summary &amp; Review', false);
 });

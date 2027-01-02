@@ -146,25 +146,4 @@ class CurriculumApiController extends Controller
             ],
         ]);
     }
-
-    public function resources(Request $request): JsonResponse
-    {
-        $category = trim((string) $request->query('category', ''));
-        $pathSlug = trim((string) $request->query('path', ''));
-
-        $items = collect((array) config('official_resources', []))
-            ->when($category !== '', fn ($collection) => $collection->where('category', $category))
-            ->when($pathSlug !== '', fn ($collection) => $collection->filter(
-                static fn (array $item): bool => in_array($pathSlug, $item['paths'] ?? [], true),
-            ))
-            ->values();
-
-        return response()->json([
-            'data' => $items->all(),
-            'meta' => [
-                'correlation_id' => $request->attributes->get('correlation_id'),
-                'total' => $items->count(),
-            ],
-        ]);
-    }
 }

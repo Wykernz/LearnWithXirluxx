@@ -9,7 +9,7 @@ use App\Models\Lesson;
 use App\Models\LessonContent;
 use App\Models\Module;
 use App\Models\RoadmapStage;
-use App\Services\Learning\SweTopicContentBuilder;
+use App\Services\Learning\OfficialLessonBuilder;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -17,7 +17,7 @@ class OfficialRepoTopicsSeeder extends Seeder
 {
     public function run(): void
     {
-        $builder = app(SweTopicContentBuilder::class);
+        $builder = app(OfficialLessonBuilder::class);
 
         $this->ensureCsharpAspNetCorePath();
         $this->ensureNodeExpressPath();
@@ -87,6 +87,9 @@ class OfficialRepoTopicsSeeder extends Seeder
                 ->orderByDesc('sort_order')
                 ->first();
 
+            $contentRows = [];
+            $now = now()->toDateTimeString();
+
             foreach ($definition['topics'] as $index => $topic) {
                 $sourceRepo = $topic['source_repo'];
                 $sourceFile = $topic['source_file'];
@@ -110,38 +113,22 @@ class OfficialRepoTopicsSeeder extends Seeder
                     ],
                 );
 
-                $steps = $builder->buildSteps($module->title, [
-                    'title' => $topic['title'],
-                    'core' => $topic['core'],
-                    'must_know' => $topic['must_know'],
-                    'should_know' => $topic['should_know'],
-                    'advanced' => $topic['advanced'],
-                    'system' => "Referenced directly from **{$sourceRepo}** (`{$sourceFile}`) — applied in production APIs, SaaS dashboards, authentication, and distributed backends",
-                    'lang' => $topic['lang'],
-                    'code' => $topic['code'],
-                    'checkpoint' => $topic['checkpoint'],
-                ]);
-
-                foreach ($steps as $step) {
-                    $markdown = $step['step_number'] === 1
-                        ? $step['content_markdown']."\n\n> {$sourceNote}"
-                        : $step['content_markdown'];
-
-                    LessonContent::query()->updateOrCreate(
-                        [
-                            'lesson_id' => $lesson->id,
-                            'step_number' => $step['step_number'],
-                        ],
-                        [
-                            'step_type' => $step['step_type'],
-                            'heading' => $step['heading'],
-                            'content_markdown' => $markdown,
-                            'code_snippet' => $step['code_snippet'],
-                            'code_language' => $step['code_language'],
-                            'line_explanations' => $step['line_explanations'],
-                            'expected_output' => $step['expected_output'],
-                        ],
-                    );
+                foreach ($builder->buildTwelveSteps($path->name, $module->title, $topic) as $step) {
+                    $contentRows[] = [
+                        'lesson_id' => $lesson->id,
+                        'step_number' => $step['step_number'],
+                        'step_type' => $step['step_type']->value,
+                        'heading' => $step['heading'],
+                        'content_markdown' => $step['content_markdown'],
+                        'code_snippet' => $step['code_snippet'],
+                        'code_language' => $step['code_language'],
+                        'line_explanations' => $step['line_explanations'] !== null
+                            ? json_encode($step['line_explanations'], JSON_THROW_ON_ERROR)
+                            : null,
+                        'expected_output' => $step['expected_output'],
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ];
                 }
 
                 if ($previousLesson && $previousLesson->id !== $lesson->id) {
@@ -149,6 +136,14 @@ class OfficialRepoTopicsSeeder extends Seeder
                 }
 
                 $previousLesson = $lesson;
+            }
+
+            foreach (array_chunk($contentRows, 50) as $chunk) {
+                LessonContent::query()->upsert(
+                    $chunk,
+                    ['lesson_id', 'step_number'],
+                    ['step_type', 'heading', 'content_markdown', 'code_snippet', 'code_language', 'line_explanations', 'expected_output', 'updated_at'],
+                );
             }
         }
     }

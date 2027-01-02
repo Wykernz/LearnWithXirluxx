@@ -24,7 +24,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/roadmaps/javascript-react" className="hover:text-zinc-900">React</Link>
               <Link href="/roadmaps/javascript-express" className="hover:text-zinc-900">Express.js</Link>
               <Link href="/roadmaps/csharp-aspnetcore" className="hover:text-zinc-900">C# .NET</Link>
-              <Link href="/resources" className="hover:text-zinc-900">Resources</Link>
             </nav>
           </div>
         </header>

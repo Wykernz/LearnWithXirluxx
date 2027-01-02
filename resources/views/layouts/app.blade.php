@@ -90,11 +90,6 @@
                     <span>Job Readiness</span>
                 </x-nav-link>
 
-                <x-nav-link :href="route('resources.index')" :active="request()->routeIs('resources.*')">
-                    <x-lucide-book-marked class="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Docs &amp; Resources</span>
-                </x-nav-link>
-
                 <x-nav-link :href="route('settings.index')" :active="request()->routeIs('settings.*')">
                     <x-lucide-settings class="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>Settings</span>
