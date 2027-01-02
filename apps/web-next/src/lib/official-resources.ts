@@ -63,7 +63,7 @@ export const FALLBACK_OFFICIAL_RESOURCES: OfficialResource[] = [
     docs_location: 'doc/api/',
     description: 'Official Node.js runtime API reference covering HTTP, streams, fs, crypto, and the event loop.',
     category: 'Node.js & JS Backend',
-    paths: ['javascript-nestjs', 'javascript-nextjs'],
+    paths: ['javascript-express', 'javascript-nestjs', 'javascript-nextjs'],
   },
   {
     slug: 'expressjs',
@@ -76,7 +76,7 @@ export const FALLBACK_OFFICIAL_RESOURCES: OfficialResource[] = [
     docs_location: 'docs/',
     description: 'Official Express.js guides covering routing, middleware pipelines, error handling, and security.',
     category: 'Node.js & JS Backend',
-    paths: ['javascript-nestjs', 'essential-swe-fundamentals'],
+    paths: ['javascript-express', 'javascript-nestjs', 'essential-swe-fundamentals'],
   },
   {
     slug: 'nestjs',
@@ -141,6 +141,6 @@ export const FALLBACK_OFFICIAL_RESOURCES: OfficialResource[] = [
     docs_location: '.md study guides, architecture diagrams, sample solutions, and Anki flashcard decks.',
     description: 'Comprehensive study guides covering scaling, caching, databases, load balancing, and distributed systems.',
     category: 'System Design',
-    paths: ['essential-swe-fundamentals', 'php-laravel', 'java-spring-boot', 'javascript-nextjs', 'javascript-nestjs', 'csharp-aspnetcore'],
+    paths: ['essential-swe-fundamentals', 'php-laravel', 'java-spring-boot', 'javascript-nextjs', 'javascript-nestjs', 'csharp-aspnetcore', 'javascript-express'],
   },
 ];

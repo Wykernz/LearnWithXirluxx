@@ -7,7 +7,7 @@ use App\Models\Lesson;
 use App\Models\Module;
 use Database\Seeders\OfficialRepoTopicsSeeder;
 
-it('seeds official documentation topics across all 6 learning paths with zero empty modules and stays idempotent', function (): void {
+it('seeds official documentation topics across all 7 learning paths with zero empty modules and stays idempotent', function (): void {
     $this->seed();
 
     $lessonCountFirstRun = Lesson::query()->count();
@@ -16,15 +16,21 @@ it('seeds official documentation topics across all 6 learning paths with zero em
     $this->seed(OfficialRepoTopicsSeeder::class);
 
     expect(Lesson::query()->count())->toBe($lessonCountFirstRun)
-        ->and(LearningPath::query()->count())->toBe(6);
+        ->and(LearningPath::query()->count())->toBe(7);
 
-    // Every single module across all 6 paths must now have at least 1 published lesson.
+    // Every single module across all 7 paths must now have at least 1 published lesson.
     $emptyModules = Module::query()
         ->whereDoesntHave('lessons', fn ($q) => $q->where('is_published', true))
         ->pluck('slug')
         ->all();
 
     expect($emptyModules)->toBe([]);
+
+    // Confirm both dedicated Express.js and C# + .NET paths appear on the landing page.
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('Node.js + Express.js')
+        ->assertSee('C# + .NET (ASP.NET Core)');
 
     // Confirm topics cite all 10 upstream official repositories.
     $expectedRepoTopics = [

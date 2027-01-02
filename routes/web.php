@@ -25,10 +25,22 @@ use App\Http\Controllers\QuizController;
 use App\Http\Controllers\ResourceLibraryController;
 use App\Http\Controllers\RoadmapController;
 use App\Http\Controllers\SettingsController;
+use App\Models\LearningPath;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 
 // Public marketing / overview page
-Route::view('/', 'welcome')->name('home');
+Route::get('/', static function () {
+    $paths = Schema::hasTable('learning_paths')
+        ? LearningPath::query()
+            ->where('is_published', true)
+            ->withCount('stages')
+            ->orderBy('sort_order')
+            ->get()
+        : collect();
+
+    return view('welcome', ['paths' => $paths]);
+})->name('home');
 Route::get('/resources', [ResourceLibraryController::class, 'index'])->name('resources.index');
 
 // Guest-only authentication routes

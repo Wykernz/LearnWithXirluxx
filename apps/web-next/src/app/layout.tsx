@@ -16,11 +16,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="text-sm font-bold tracking-tight text-zinc-900">
               {process.env.NEXT_PUBLIC_APP_NAME ?? 'CodeQuest Study Hub'}
             </Link>
-            <nav className="flex items-center gap-4 text-xs font-medium text-zinc-600" aria-label="Primary navigation">
+            <nav className="flex flex-wrap items-center gap-4 text-xs font-medium text-zinc-600" aria-label="Primary navigation">
               <Link href="/" className="hover:text-zinc-900">Dashboard</Link>
               <Link href="/roadmaps/essential-swe-fundamentals" className="hover:text-zinc-900">SWE Roadmap</Link>
               <Link href="/roadmaps/php-laravel" className="hover:text-zinc-900">PHP + Laravel</Link>
               <Link href="/roadmaps/javascript-nextjs" className="hover:text-zinc-900">Next.js</Link>
+              <Link href="/roadmaps/javascript-express" className="hover:text-zinc-900">Express.js</Link>
+              <Link href="/roadmaps/csharp-aspnetcore" className="hover:text-zinc-900">C# .NET</Link>
               <Link href="/resources" className="hover:text-zinc-900">Resources</Link>
             </nav>
           </div>
