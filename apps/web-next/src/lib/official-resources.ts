@@ -115,7 +115,7 @@ export const FALLBACK_OFFICIAL_RESOURCES: OfficialResource[] = [
     docs_location: 'Official Microsoft .md documentation files.',
     description: 'Official Microsoft ASP.NET Core docs covering Minimal APIs, DI lifetimes, auth, EF Core, and OpenAPI.',
     category: 'Backend Frameworks',
-    paths: ['essential-swe-fundamentals'],
+    paths: ['csharp-aspnetcore', 'essential-swe-fundamentals'],
   },
   {
     slug: 'spring-boot',
@@ -141,6 +141,6 @@ export const FALLBACK_OFFICIAL_RESOURCES: OfficialResource[] = [
     docs_location: '.md study guides, architecture diagrams, sample solutions, and Anki flashcard decks.',
     description: 'Comprehensive study guides covering scaling, caching, databases, load balancing, and distributed systems.',
     category: 'System Design',
-    paths: ['essential-swe-fundamentals', 'php-laravel', 'java-spring-boot', 'javascript-nextjs', 'javascript-nestjs'],
+    paths: ['essential-swe-fundamentals', 'php-laravel', 'java-spring-boot', 'javascript-nextjs', 'javascript-nestjs', 'csharp-aspnetcore'],
   },
 ];
