@@ -21,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/roadmaps/essential-swe-fundamentals" className="hover:text-zinc-900">SWE Roadmap</Link>
               <Link href="/roadmaps/php-laravel" className="hover:text-zinc-900">PHP + Laravel</Link>
               <Link href="/roadmaps/javascript-nextjs" className="hover:text-zinc-900">Next.js</Link>
+              <Link href="/resources" className="hover:text-zinc-900">Resources</Link>
             </nav>
           </div>
         </header>

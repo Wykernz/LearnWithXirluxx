@@ -29,6 +29,10 @@
                         <span>Sign in</span>
                     </x-button>
                 @endauth
+                <x-button variant="secondary" size="lg" :href="route('resources.index')">
+                    <x-lucide-book-open class="h-4 w-4" aria-hidden="true" />
+                    <span>Official Docs</span>
+                </x-button>
             </div>
         </div>
 

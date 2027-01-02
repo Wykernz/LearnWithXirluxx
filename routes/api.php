@@ -23,6 +23,7 @@ Route::prefix('v1')->middleware('throttle:60,1')->group(function (): void {
     Route::get('/paths', [CurriculumApiController::class, 'paths']);
     Route::get('/roadmaps/{learningPath:slug}', [CurriculumApiController::class, 'roadmap']);
     Route::get('/lessons/{lesson:slug}', [CurriculumApiController::class, 'lesson']);
+    Route::get('/resources', [CurriculumApiController::class, 'resources']);
 
     // JWT-protected learner endpoints
     Route::middleware('api.jwt')->group(function (): void {

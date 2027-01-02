@@ -22,12 +22,14 @@ use App\Http\Controllers\LessonController;
 use App\Http\Controllers\PracticeController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\QuizController;
+use App\Http\Controllers\ResourceLibraryController;
 use App\Http\Controllers\RoadmapController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
 
 // Public marketing / overview page
 Route::view('/', 'welcome')->name('home');
+Route::get('/resources', [ResourceLibraryController::class, 'index'])->name('resources.index');
 
 // Guest-only authentication routes
 Route::middleware('guest')->group(function (): void {
