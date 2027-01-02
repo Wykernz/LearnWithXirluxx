@@ -37,7 +37,7 @@ export const FALLBACK_OFFICIAL_RESOURCES: OfficialResource[] = [
     docs_location: 'src/content/',
     description: 'Official React documentation covering components, hooks, state management, and rendering.',
     category: 'Frontend & Mobile',
-    paths: ['javascript-nextjs'],
+    paths: ['javascript-react', 'javascript-nextjs'],
   },
   {
     slug: 'react-native',
@@ -50,7 +50,7 @@ export const FALLBACK_OFFICIAL_RESOURCES: OfficialResource[] = [
     docs_location: 'docs/ and website/architecture/',
     description: 'Official React Native guides, core components, native APIs, and architecture documentation.',
     category: 'Frontend & Mobile',
-    paths: ['javascript-nextjs'],
+    paths: ['javascript-react', 'javascript-nextjs'],
   },
   {
     slug: 'nodejs',

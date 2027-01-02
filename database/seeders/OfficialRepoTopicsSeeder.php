@@ -21,6 +21,7 @@ class OfficialRepoTopicsSeeder extends Seeder
 
         $this->ensureCsharpAspNetCorePath();
         $this->ensureNodeExpressPath();
+        $this->ensureReactPath();
 
         $moduleDefinitions = array_merge(
             require database_path('data/official_topics/laravel_and_sysdesign.php'),
@@ -29,6 +30,7 @@ class OfficialRepoTopicsSeeder extends Seeder
             require database_path('data/official_topics/java_spring_boot.php'),
             require database_path('data/official_topics/csharp_aspnetcore.php'),
             require database_path('data/official_topics/express_roadmap.php'),
+            require database_path('data/official_topics/react_roadmap.php'),
         );
 
         foreach ($moduleDefinitions as $moduleSlug => $definition) {
@@ -236,6 +238,65 @@ class OfficialRepoTopicsSeeder extends Seeder
             6 => ['slug' => 'level-6-real-world-projects', 'title' => 'LEVEL 6 — Real-World Projects', 'description' => 'Build real-time SSE streams, HMAC webhook receivers, and cohesive service blueprints.', 'module' => ['slug' => 'express-realtime-projects', 'title' => 'Realtime SSE, Webhooks & Projects', 'description' => 'Ship production-style Express services with signed webhooks and live streams.']],
             7 => ['slug' => 'level-7-advanced-skills', 'title' => 'LEVEL 7 — Advanced Skills', 'description' => 'Test with Vitest/Supertest, shut down gracefully on SIGTERM, and scale horizontally.', 'module' => ['slug' => 'express-testing-scaling', 'title' => 'Testing, Graceful Shutdown & Scaling', 'description' => 'Verify contracts automatically and apply System Design Primer scaling patterns.']],
             8 => ['slug' => 'level-8-job-readiness', 'title' => 'LEVEL 8 — Job Readiness', 'description' => 'Prepare for Node.js/Express backend interviews and polish your deployed portfolio.', 'module' => ['slug' => 'express-job-readiness', 'title' => 'Express Interviews & Portfolio Checklist', 'description' => 'Articulate event loop behavior, middleware design, and security trade-offs clearly.']],
+        ];
+
+        foreach ($stages as $stageNumber => $stageData) {
+            $stage = RoadmapStage::query()->updateOrCreate(
+                [
+                    'learning_path_id' => $path->id,
+                    'stage_number' => $stageNumber,
+                ],
+                [
+                    'slug' => $stageData['slug'],
+                    'title' => $stageData['title'],
+                    'description' => $stageData['description'],
+                    'sort_order' => $stageNumber,
+                    'is_published' => true,
+                ],
+            );
+
+            Module::query()->updateOrCreate(
+                [
+                    'roadmap_stage_id' => $stage->id,
+                    'slug' => $stageData['module']['slug'],
+                ],
+                [
+                    'title' => $stageData['module']['title'],
+                    'description' => $stageData['module']['description'],
+                    'is_required' => true,
+                    'sort_order' => 1,
+                    'is_published' => true,
+                ],
+            );
+        }
+    }
+
+    private function ensureReactPath(): void
+    {
+        $path = LearningPath::query()->updateOrCreate(
+            ['slug' => 'javascript-react'],
+            [
+                'name' => 'React & React Native',
+                'language' => 'JavaScript / TypeScript',
+                'framework' => 'React / React Native',
+                'tagline' => 'Master modern React components, hooks, state architecture, and cross-platform mobile apps with React Native.',
+                'description' => 'Progress from JSX, props, lists, and pure components to reducers, context, refs, effects, accessible forms, testing, and React Native New Architecture (JSI, Fabric, TurboModules, Hermes) — aligned with reactjs/react.dev and react/react-native-website.',
+                'icon' => 'code-2',
+                'estimated_weeks' => 16,
+                'sort_order' => 8,
+                'is_published' => true,
+            ],
+        );
+
+        $stages = [
+            1 => ['slug' => 'level-1-absolute-beginner', 'title' => 'LEVEL 1 — Absolute Beginner', 'description' => 'Learn JSX, reusable components, props, composition, and list rendering with keys.', 'module' => ['slug' => 'react-ui-foundations', 'title' => 'React UI Foundations & JSX', 'description' => 'Build clean, composable components from official reactjs/react.dev guides.']],
+            2 => ['slug' => 'level-2-programming-fundamentals', 'title' => 'LEVEL 2 — Programming Fundamentals', 'description' => 'Handle user events, immutable state updates, and render snapshots accurately.', 'module' => ['slug' => 'react-interactivity-state', 'title' => 'Interactivity, State & Immutability', 'description' => 'Master useState, updater functions, and pure rendering lifecycles.']],
+            3 => ['slug' => 'level-3-intermediate-programming', 'title' => 'LEVEL 3 — Intermediate Programming', 'description' => 'Model minimal state, derived values, useReducer transitions, and Context.', 'module' => ['slug' => 'react-state-architecture', 'title' => 'State Structure, Reducers & Context', 'description' => 'Keep component trees predictable as app complexity grows.']],
+            4 => ['slug' => 'level-4-framework-fundamentals', 'title' => 'LEVEL 4 — Framework Fundamentals', 'description' => 'Synchronize cleanly with external systems using refs, effects, and custom hooks.', 'module' => ['slug' => 'react-effects-refs', 'title' => 'Refs, Effects & Custom Hooks', 'description' => 'Escape hatches, dependency hygiene, cleanup, and reusable hooks.']],
+            5 => ['slug' => 'level-5-professional-development', 'title' => 'LEVEL 5 — Professional Development', 'description' => 'Build accessible forms, resilient async fetching, and error boundaries.', 'module' => ['slug' => 'react-ts-data-routing', 'title' => 'Forms, Async Data & Accessibility', 'description' => 'Handle loading, empty, error states, and keyboard accessibility properly.']],
+            6 => ['slug' => 'level-6-real-world-projects', 'title' => 'LEVEL 6 — Real-World Projects', 'description' => 'Take React skills to iOS and Android with React Native core components.', 'module' => ['slug' => 'react-native-essentials', 'title' => 'React Native Essentials', 'description' => 'FlatList, safe areas, AppState, secure storage, and native-driver animations.']],
+            7 => ['slug' => 'level-7-advanced-skills', 'title' => 'LEVEL 7 — Advanced Skills', 'description' => 'Understand JSI, Fabric, TurboModules, Hermes, and React profiling.', 'module' => ['slug' => 'react-native-architecture-perf', 'title' => 'New Architecture & Performance', 'description' => 'Modern React Native internals and web profiling techniques.']],
+            8 => ['slug' => 'level-8-job-readiness', 'title' => 'LEVEL 8 — Job Readiness', 'description' => 'Test like users, nail React/RN interviews, and ship a polished portfolio.', 'module' => ['slug' => 'react-job-readiness', 'title' => 'Testing, Interviews & Portfolio', 'description' => 'Prepare user-centric tests and production demos across React and RN.']],
         ];
 
         foreach ($stages as $stageNumber => $stageData) {

@@ -218,11 +218,11 @@ test('livewire quick notes are saved privately per user and lesson', function ()
         ->assertSet('content', '');
 });
 
-test('curriculum seeders are idempotent and populate all 7 paths cleanly', function (): void {
+test('curriculum seeders are idempotent and populate all 8 paths cleanly', function (): void {
     $this->seed();
     $this->seed();
 
-    expect(LearningPath::query()->count())->toBe(7);
+    expect(LearningPath::query()->count())->toBe(8);
 
     LearningPath::query()->withCount('stages')->get()->each(function (LearningPath $path): void {
         $expectedStages = $path->slug === 'essential-swe-fundamentals' ? 6 : 8;

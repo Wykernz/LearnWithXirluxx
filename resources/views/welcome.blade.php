@@ -73,6 +73,7 @@
                     ['name' => 'JavaScript + NestJS', 'tag' => 'NestJS', 'desc' => 'Node.js, TypeScript, Modules, DI, DTOs & PostgreSQL.', 'icon' => 'layers', 'tone' => 'sage', 'weeks' => '17 wks'],
                     ['name' => 'C# + .NET (ASP.NET Core)', 'tag' => 'ASP.NET Core', 'desc' => 'C#, Minimal APIs, DI lifetimes, EF Core PostgreSQL & xUnit.', 'icon' => 'shield-check', 'tone' => 'lilac', 'weeks' => '16 wks'],
                     ['name' => 'Node.js + Express.js', 'tag' => 'Express.js', 'desc' => 'Routing, middleware pipelines, PostgreSQL, JWT, SSE & webhooks.', 'icon' => 'terminal', 'tone' => 'butter', 'weeks' => '14 wks'],
+                    ['name' => 'React & React Native', 'tag' => 'React / React Native', 'desc' => 'JSX, hooks, state architecture, accessibility & mobile New Architecture.', 'icon' => 'code-2', 'tone' => 'sage', 'weeks' => '16 wks'],
                 ] as $path)
                     <x-card :tone="$path['tone']" class="cq-card-lift flex flex-col justify-between gap-6">
                         <div class="space-y-4">
